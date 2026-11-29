@@ -10,16 +10,35 @@ options = {}
 OptionParser.new do |parser|
   parser.banner = 'Usage: rdoc-html-lint [options]'
 
-  parser.on('-d', '--download', 'Downlload each page from the Ruby documentation site.') do
+  parser.on('-d', '--download',
+            "Download each page from the Ruby documentation site.",
+            "Write each page to an '.html' file in <snapshot_directory>/html."
+  ) do
     options[:download] = true
   end
 
-  parser.on('-e', '--evaluate', 'Evaluate each page.') do
+  parser.on('-e', '--evaluate',
+            "Evaluate each HTML file in <snapshot_directory>/html.",
+            "Write each evaluation to a '.json' file in <snapshot_directory>/evaluation."
+  ) do
     options[:evaluate] = true
   end
 
-  parser.on('-r', '--report', 'Build report for each page.') do
+  message = <<-EOT
+  EOT
+  parser.on('-r', '--report',
+            "Read each JSON file in <snapshot_directory>/evaluation.",
+            "Write a report to file <snapshot_directory>/report/Report.html."
+  ) do
     options[:report] = true
+  end
+
+  parser.on('-s', '--snapshot-dirpath [DIRPATH]',
+            "Set the snapshot directory.",
+            "For option --report, the default is a new timestamp directory in './snapshot'.",
+            "For options --evaluate and --report, the default is the newest directory in './snapshot'.",
+            ) do |path|
+    options[:snapshot_dirpath] = path
   end
 
   parser.on('-v', '--verbose', 'Enable verbose output.') do

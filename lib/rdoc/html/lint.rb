@@ -38,7 +38,9 @@ module Rdoc
         # Download and store each HTML page from the website.
         # Extract the links to on-site pages and queue them for fetching.
         def download
-          snapshot = Snapshot.new(:new)
+          p options
+          snapshot_dirpath = options[:snapshot_dirpath] || :new
+          snapshot = Snapshot.new(snapshot_dirpath)
           visited = Set.new   # Visit only once.
           found = Set.new     # Those that are found.
           queue = [BASE_URL]  # Prime with home page.
@@ -620,42 +622,37 @@ EOT
         REPORT_DIRNAME,     REPORT_EXTENSION =     %w[report     .txt]
 
         # The directory paths.
-        attr_accessor :timestamp_dirpath,
+        attr_accessor :snapshot_dirpath,
                       :html_dirpath,
                       :evaluation_dirpath,
                       :report_dirpath
 
         # Return a new Path object with an established timestamp directory.
         def initialize(which)
-          valid_args = %i[new latest]
-          unless valid_args.include?(which)
-            message = "Argument which must be one of #{valid_args.inspect}."
-            raise ArgumentError.new(message)
-          end
           if which == :new
             # Create new timestamp directory.
             timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
-            self.timestamp_dirpath = File.join(SNAPSHOT_DIRNAME, timestamp)
-          else
+            self.snapshot_dirpath = File.join(SNAPSHOT_DIRNAME, timestamp)
+          elsif which == :latest
             # Find latest timestamp directory.
             dirpaths = []
             glob = File.join(SNAPSHOT_DIRNAME, '**')
             Dir.glob(glob).select do |path|
               dirpaths << path if File.directory?(path)
             end
-            self.timestamp_dirpath = dirpaths.sort.last
+            self.snapshot_dirpath = dirpaths.sort.last
+          else
+            self.snapshot_dirpath = which
           end
           # Set the other dirpaths.
-          self.html_dirpath = File.join(self.timestamp_dirpath, HTML_DIRNAME)
-          self.evaluation_dirpath = File.join(self.timestamp_dirpath, EVALUATION_DIRNAME)
-          self.report_dirpath = File.join(self.timestamp_dirpath, REPORT_DIRNAME)
-          if which == :new
-            # Create the directories.
-            FileUtils.mkdir_p(self.timestamp_dirpath)
-            FileUtils.mkdir_p(self.html_dirpath)
-            FileUtils.mkdir_p(self.evaluation_dirpath)
-            FileUtils.mkdir_p(self.report_dirpath)
-          end
+          self.html_dirpath = File.join(self.snapshot_dirpath, HTML_DIRNAME)
+          self.evaluation_dirpath = File.join(self.snapshot_dirpath, EVALUATION_DIRNAME)
+          self.report_dirpath = File.join(self.snapshot_dirpath, REPORT_DIRNAME)
+          # Create the directories.
+          FileUtils.mkdir_p(self.snapshot_dirpath)
+          FileUtils.mkdir_p(self.html_dirpath)
+          FileUtils.mkdir_p(self.evaluation_dirpath)
+          FileUtils.mkdir_p(self.report_dirpath)
         end
 
         def write_download_summary(page_count)
@@ -759,6 +756,8 @@ EOT
           formatter.compact = true
           filepath = File.join(report_dirpath, 'Report.html')
           puts "Writing #{filepath}"
+          puts report_dirpath
+          puts File.exist?(report_dirpath)
           File.open(filepath, 'w') do |file|
             formatter.write(html, file)
           end
