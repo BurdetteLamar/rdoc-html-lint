@@ -38,7 +38,6 @@ module Rdoc
         # Download and store each HTML page from the website.
         # Extract the links to on-site pages and queue them for fetching.
         def download
-          p options
           snapshot_dirpath = options[:snapshot_dirpath] || :new
           snapshot = Snapshot.new(snapshot_dirpath)
           visited = Set.new   # Visit only once.
@@ -107,7 +106,8 @@ module Rdoc
 
         # Evaluate each HTML file.
         def evaluate
-          snapshot = Snapshot.new(:latest)
+          snapshot_dirpath = options[:snapshot_dirpath] || :latest
+          snapshot = Snapshot.new(snapshot_dirpath)
           pages = {}
           paths = snapshot.html_paths
           paths.each do |path|
@@ -126,7 +126,8 @@ module Rdoc
 
         # Create a report.
         def report
-          snapshot = Snapshot.new(:latest)
+          snapshot_dirpath = options[:snapshot_dirpath] || :latest
+          snapshot = Snapshot.new(snapshot_dirpath)
           pages = {}
           paths = snapshot.evaluation_paths
           paths.each do |path|
@@ -634,14 +635,13 @@ EOT
             timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
             self.snapshot_dirpath = File.join(SNAPSHOT_DIRNAME, timestamp)
           elsif which == :latest
-            # Find latest timestamp directory.
-            dirpaths = []
-            glob = File.join(SNAPSHOT_DIRNAME, '**')
-            Dir.glob(glob).select do |path|
-              dirpaths << path if File.directory?(path)
-            end
-            self.snapshot_dirpath = dirpaths.sort.last
+            # Find newest snapshot directory.
+            glob = File.join(SNAPSHOT_DIRNAME, '*')
+            dirs = Dir.glob(glob).select { |path| File.directory?(path) }
+            newest = dirs.max_by { |path| File.ctime(path) }
+            self.snapshot_dirpath = newest
           else
+            # As given.
             self.snapshot_dirpath = which
           end
           # Set the other dirpaths.
@@ -679,12 +679,7 @@ EOT
         end
 
         def html_paths
-          filepaths = []
-          glob = File.join('**', '*' + HTML_EXTENSION)
-          Dir.glob(glob, base: html_dirpath).select do |path|
-            filepaths << path if File.extname(path) == HTML_EXTENSION
-          end
-          filepaths
+          Dir.glob('**/*.html', base: html_dirpath)
         end
 
         def html_filepath(path)
@@ -709,12 +704,7 @@ EOT
         end
 
         def evaluation_paths
-          filepaths = []
-          glob = File.join('**', '*' + EVALUATION_EXTENSION)
-          Dir.glob(glob, base: evaluation_dirpath).select do |path|
-            filepaths << path if File.extname(path) == EVALUATION_EXTENSION
-          end
-          filepaths
+          Dir.glob('**/*.json', base: evaluation_dirpath)
         end
 
         def evaluation_filepath(path)
@@ -756,8 +746,6 @@ EOT
           formatter.compact = true
           filepath = File.join(report_dirpath, 'Report.html')
           puts "Writing #{filepath}"
-          puts report_dirpath
-          puts File.exist?(report_dirpath)
           File.open(filepath, 'w') do |file|
             formatter.write(html, file)
           end
