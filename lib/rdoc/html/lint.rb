@@ -169,7 +169,7 @@ EOT
             body.add_element(page_heading)
             page_ok = true
             page.links.each do |link|
-              next if link.errors.empty?
+              next if link.errors.empty? && link.warnings.empty?
               body.add_element(link.to_table)
               page_ok = false
             end
@@ -395,7 +395,7 @@ EOT
   </a>
 }imx
 
-        attr_accessor :lineno, :href, :text, :type, :errors
+        attr_accessor :lineno, :href, :text, :type, :errors, :warnings
 
         CSS_CLASSES = {
           lineno: %w[string info],
@@ -403,6 +403,7 @@ EOT
           text: %w[data info],
           type: %w[string info],
           errors: %w[string bad],
+          warnings: %w[string iffy],
         }
 
         def initialize(object)
@@ -413,12 +414,14 @@ EOT
             self.text = object['text']
             self.type = get_type
             self.errors = []
+            self.warnings = []
           when Hash
             self.lineno = object['lineno']
             self.href = object['href']
             self.text = object['text']
             self.type = object['type']
             self.errors = object['errors']
+            self.warnings = object['warnings']
           else
             raise ArgumentError.new('Argument must be a MatchData or a Hash')
           end
@@ -484,7 +487,11 @@ EOT
               end
               code = Checker::CODE_FOR_OFFSITE_PATH[url]
               unless Checker::FOUND_CODES.include?(code)
-                link.errors << "Not found: '#{url}' (#{code})."
+                if %w[403].include?(code)
+                  link.warnings << "'#{url}' (#{code})."
+                else
+                  link.errors << "'#{url}' (#{code})."
+                end
               end
             when 'fragment'
             when 'invalid'
@@ -499,6 +506,8 @@ EOT
         def to_table
           data = {}
           to_h.each_pair do |name, value|
+            next if name == :errors && errors.empty?
+            next if name == :warnings && warnings.empty?
             _value = name == :type ? value.capitalize : value
             data[name.capitalize] = [_value, CSS_CLASSES[name]]
           end
@@ -506,7 +515,8 @@ EOT
         end
 
         def to_h
-          {lineno: lineno, href: href, text: text, type: type, errors: errors}
+          {lineno: lineno, href: href, text: text, type: type, errors: errors, warnings: warnings
+          }
         end
 
       end
