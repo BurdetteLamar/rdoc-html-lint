@@ -634,25 +634,32 @@ EOT
 
         # The directory paths.
         attr_accessor :snapshot_dirpath,
-                      :html_dirpath,
-                      :evaluation_dirpath,
-                      :report_dirpath
+                      # These are subdirectories of the above.
+                      :html_dirpath,       # Contains downloaded pages.
+                      :evaluation_dirpath, # Contains evaluations of those pages.
+                      :report_dirpath      # Contains report on evaluations.
 
-        # Return a new Path object with an established timestamp directory.
+        # Return a new Snapshot object with an established directory.
         def initialize(which)
           if which == :new
-            # Create new timestamp directory.
+            # New timestamp directory.
             timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
             self.snapshot_dirpath = File.join(SNAPSHOT_DIRNAME, timestamp)
           elsif which == :latest
-            # Find newest snapshot directory.
+            # Newest snapshot directory.
             glob = File.join(SNAPSHOT_DIRNAME, '*')
             dirs = Dir.glob(glob).select { |path| File.directory?(path) }
             newest = dirs.max_by { |path| File.ctime(path) }
             self.snapshot_dirpath = newest
           else
-            # As given.
-            self.snapshot_dirpath = which
+            # User-specified.
+            dirpath = which
+            html_dirpath = File.join(dirpath, 'html')
+            unless File.directory?(html_dirpath)
+              message = "#{html_dirpath} is not a directory."
+              raise RuntimeError.new(message)
+            end
+            self.snapshot_dirpath = dirpath
           end
           # Set the other dirpaths.
           self.html_dirpath = File.join(self.snapshot_dirpath, HTML_DIRNAME)
