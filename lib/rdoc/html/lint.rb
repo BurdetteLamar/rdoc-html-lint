@@ -99,7 +99,6 @@ module Rdoc
               fail "  #{e.class}: #{e.message}"
             end
           end
-          snapshot.write_download_summary(page_count)
           puts "Wrote #{page_count} files to #{snapshot.html_dirpath}"
 
         end
@@ -646,7 +645,7 @@ EOT
             timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
             self.snapshot_dirpath = File.join(SNAPSHOT_DIRNAME, timestamp)
           elsif which == :latest
-            # Newest snapshot directory.
+            # Newest snapshot (per .ctime) directory.
             glob = File.join(SNAPSHOT_DIRNAME, '*')
             dirs = Dir.glob(glob).select { |path| File.directory?(path) }
             newest = dirs.max_by { |path| File.ctime(path) }
@@ -672,11 +671,7 @@ EOT
           FileUtils.mkdir_p(self.report_dirpath)
         end
 
-        def write_download_summary(page_count)
-          summary_filepath = File.join(self.html_dirpath, 'summary.txt')
-          File.write(summary_filepath, "Downloaded #{page_count} pages.")
-        end
-
+        # Write a Javascript file.
         def write_js(path, js)
           js_path = path.sub(Checker::BASE_URL, '').sub('js/', '')
           js_dirpath = File.join(self.html_dirpath, 'js')
@@ -686,6 +681,7 @@ EOT
           File.write(filepath, js)
         end
 
+        # Write a CSS file.
         def write_css(path, css)
           css_path = path.sub(Checker::BASE_URL, '').sub('css/', '')
           css_dirpath = File.join(self.html_dirpath, 'css')
@@ -695,15 +691,18 @@ EOT
           File.write(filepath, css)
         end
 
+        # Return paths to HTML files.
         def html_paths
           Dir.glob('**/*.html', base: html_dirpath)
         end
 
+        # Return the HMTL filepath for a path.
         def html_filepath(path)
           filepath = path.sub(File.extname(path), HTML_EXTENSION)
           File.join(html_dirpath, filepath)
         end
 
+        # Write an HTML file.
         def write_html(path, html)
           filepath = html_filepath(path)
           file_dirpath = File.dirname(filepath)
@@ -714,21 +713,25 @@ EOT
           File.write(filepath, html)
         end
 
+        # Read an HMTL file.
         def read_html(path)
           filepath = html_filepath(path)
           puts "Reading #{filepath}"
           File.read(filepath)
         end
 
+        # Return evaluation paths.
         def evaluation_paths
           Dir.glob('**/*.json', base: evaluation_dirpath)
         end
 
+        # Return the evaluation filepath for a path.
         def evaluation_filepath(path)
           filepath = path.sub(File.extname(path), EVALUATION_EXTENSION)
           File.join(evaluation_dirpath, filepath)
         end
 
+        # Write offsite URLs to file.
         def write_offsite_urls(hash)
           dirpath = self.evaluation_dirpath
           filepath = File.join(dirpath, 'offsite.txt')
@@ -741,6 +744,7 @@ EOT
           end
         end
 
+        # Write JSON evaluation file.
         def write_evaluation(path, page)
           json = page.to_json
           filepath = evaluation_filepath(path)
@@ -752,12 +756,14 @@ EOT
           File.write(filepath, json)
         end
 
+        # Read evaluation file.
         def read_evaluation(path)
           filepath = evaluation_filepath(path)
           puts "Reading #{filepath}"
           File.read(filepath)
         end
 
+        # Write HTML report file.
         def write_report(html)
           formatter = REXML::Formatters::Pretty.new(2)
           formatter.compact = true
