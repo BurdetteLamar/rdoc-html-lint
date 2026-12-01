@@ -154,23 +154,26 @@ class Rdoc::Html::TestLint < Minitest::Test
         # Formal checks only for first one.
         assert_equal(1, divs.size)
         table = divs.first
-        assert_element(table, 'table', sub_element_count: 5)
+        assert_element(table, 'table',
+                       sub_element_count: 5)
         trs = table.elements.to_a
         label_row = trs[0]
-        assert_element(label_row, 'tr', sub_element_count: 1)
+        assert_element(label_row, 'tr',
+                       sub_element_count: 1)
         cells = label_row.elements.to_a
         th = cells[0]
-        attributes = {'colspan' => '2', 'class' => 'label'}
-        assert_element(th, 'th', attributes: attributes)
+        assert_element(th, 'th',
+                       attributes: {'colspan' => '2', 'class' => 'label'})
         row = trs[1]
         assert_equal(2, row.elements.size)
         cells = row.elements.to_a
         th = cells[0]
-        attributes = {'class' => 'label'}
-        assert_element(th, 'th', attributes: attributes, text: 'Lineno')
+        assert_element(th, 'th',
+                       attributes: {'class' => 'label'},
+                       text: 'Lineno')
         td = cells[1]
-        attributes = {'class' => 'string info'}
-        assert_element(td, 'td', attributes: attributes)
+        assert_element(td, 'td',
+                       attributes: {'class' => 'string info'})
       end
     end
   end
