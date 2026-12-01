@@ -163,31 +163,48 @@ module Rdoc
 EOT
           style.text = css
           pages.each_pair do |_, page|
-            # Provisionally add page heading; remove below if not needed.
-            page_heading = page.heading
-            body.add_element(page_heading)
-            page_ok = true
+            # Provisionally create page div; add below if needed.
+            page_div = Html.element('div', {class: 'page', id: page.path})
+            page_heading = Html.heading(2, page.path)
+            page_div.add_element(page_heading)
+
+            # Provisionally create links div; add below if needed.
+            links_div = Html.element('div', {class: 'links'})
+            links_heading = Html.heading(3, 'Links')
+            links_div.add_element(links_heading)
             page.links.each do |link|
               next if link.errors.empty? && link.warnings.empty?
-              body.add_element(link.to_table)
-              page_ok = false
+              links_div.add_element(link.to_table)
             end
+            # Add links div if needed.
+            page_div.add_element(links_div) if links_div.elements.size > 1
+
+            # Provisionally create ids div; add below if needed.
+            ids_div = Html.element('div', {class: 'ids'})
+            ids_heading = Html.heading(3, 'Ids')
+            ids_div.add_element(ids_heading)
             page.ids.each do |id|
               next if id.errors.empty?
-              body.add_element(id.to_table)
-              page_ok = false
+              ids_div.add_element(id.to_table)
             end
+            # Add ids div if needed.
+            page_div.add_element(ids_div) if ids_div.elements.size > 1
+
+            # Provisionally create headings div; add below if needed.
+            headings_div = Html.element('div', {class: 'headings'})
+            headings_heading = Html.heading(3, 'Headings')
+            headings_div.add_element(headings_heading)
             page.headings.each do |heading|
               # Bug in RDoc itself causes this (on every page).
               heading.errors.shift if heading.errors.first == "Bad jump: 1 to 3."
               next if heading.errors.empty?
-              body.add_element(heading.to_table)
-              page_ok = false
+              headings_div.add_element(heading.to_table)
             end
-            # Remove page heading if not needed.
-            if page_ok
-              page_heading.parent.delete_element(page_heading)
-            end
+            # Add headings div if needed.
+            page_div.add_element(headings_div) if headings_div.elements.size > 1
+
+            # Add page div if needed.
+            body.add_element(page_div) if page_div.elements.size > 1
           end
           snapshot.write_report(html)
         end
@@ -295,10 +312,6 @@ EOT
             headings: headings.map(&:to_h),
             ids: ids.map(&:to_h)
           }
-        end
-
-        def heading
-          Html.heading(2, path)
         end
 
         def to_json
@@ -786,8 +799,10 @@ EOT
           [html, head, body]
         end
 
-        def self.element(tag)
-          REXML::Element.new(tag)
+        def self.element(tag, attributes = {})
+          REXML::Element.new(tag).tap do |element|
+            element.add_attributes(attributes.transform_keys(&:to_s))
+          end
         end
 
         def self.heading(level, text)
