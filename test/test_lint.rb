@@ -1,10 +1,77 @@
 # frozen_string_literal: true
 
+require 'fileutils'
+
 require "test_helper"
 
 class Rdoc::Html::TestLint < Minitest::Test
-  def test_that_it_has_a_version_number
-    refute_nil ::Rdoc::Html::Lint::VERSION
+
+  def setup
+    options = {
+      evaluate: true,
+      report: true,
+      snapshot_dirpath: 'test'
+    }
+    Rdoc::Html::Lint::Checker.new(options)
+  end
+
+  def teardown
+    FileUtils.rm_rf(%w[evaluation report])
+  end
+
+  def test_evaluate_ids
+    evaluation_dirpath = File.join('test', 'evaluation')
+    id_filepath = File.join(evaluation_dirpath, 'ids.json')
+    evaluation = JSON.parse(File.read(id_filepath))
+    keys = %w[path links headings ids]
+    assert_equal(keys, evaluation.keys)
+    assert_equal('ids.html', evaluation['path'])
+    assert_equal([], evaluation['links'])
+    assert_equal([], evaluation['headings'])
+    expected_ids = [
+      {"lineno" => 3, "name" => "id", "value" => "Id", "errors" => []},
+      {"lineno" => 4, "name" => "id", "value" => "", "errors" => ["Value is empty."]},
+      {"lineno" => 5, "name" => "id", "value" => "Duplicate", "errors" => ["Value 'Duplicate' appears 2 times at linenos [5, 6]."]},
+      {"lineno" => 6, "name" => "id", "value" => "Duplicate", "errors" => ["Value 'Duplicate' appears 2 times at linenos [5, 6]."]}
+    ]
+    actual_ids = evaluation['ids']
+    assert_equal(expected_ids.size, actual_ids.size)
+    expected_ids.each_with_index do |expected_id, index|
+      assert_equal(expected_ids[index], actual_ids[index])
+    end
+  end
+
+  def test_evaluate_headings
+    evaluation_dirpath = File.join('test', 'evaluation')
+    id_filepath = File.join(evaluation_dirpath, 'headings.json')
+    evaluation = JSON.parse(File.read(id_filepath))
+    keys = %w[path links headings ids]
+    assert_equal(keys, evaluation.keys)
+    assert_equal('headings.html', evaluation['path'])
+    assert_equal([], evaluation['links'])
+    assert_equal([], evaluation['ids'])
+    expected_headings = [
+      {"lineno" => 3, "level" => "2", "text" => "Should be h1", "errors" => ["First heading should be level 1, not 2.", "Bad jump: 0 to 2."]},
+      {"lineno" => 4, "level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
+      {"lineno" => 5, "level" => "4", "text" => "Bad Jump", "errors" => ["Bad jump: 2 to 4."]},
+      {"lineno" => 6, "level" => "1", "text" => "H1", "errors" => []},
+      {"lineno" => 7, "level" => "2", "text" => "H2", "errors" => []},
+      {"lineno" => 8, "level" => "3", "text" => "H3", "errors" => []},
+      {"lineno" => 9, "level" => "4", "text" => "H4", "errors" => []},
+      {"lineno" => 10, "level" => "5", "text" => "H5", "errors" => []},
+      {"lineno" => 11, "level" => "6", "text" => "H6", "errors" => []},
+      {"lineno" => 12, "level" => "6", "text" => "H6", "errors" => []},
+      {"lineno" => 13, "level" => "5", "text" => "H5", "errors" => []},
+      {"lineno" => 14, "level" => "4", "text" => "H4", "errors" => []},
+      {"lineno" => 15, "level" => "3", "text" => "H3", "errors" => []},
+      {"lineno" => 16, "level" => "2", "text" => "H2", "errors" => []},
+      {"lineno" => 17, "level" => "1", "text" => "H1", "errors" => []}
+    ]
+    actual_headings = evaluation['headings']
+    assert_equal(expected_headings.size, actual_headings.size)
+    expected_headings.each_with_index do |expected_id, index|
+      assert_equal(expected_headings[index], actual_headings[index])
+    end
   end
 
 end
