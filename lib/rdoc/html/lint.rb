@@ -174,7 +174,9 @@ EOT
             links_div.add_element(links_heading)
             page.links.each do |link|
               next if link.errors.empty? && link.warnings.empty?
-              links_div.add_element(link.to_table)
+              link_div = Html.element('div', {class: 'link'})
+              links_div.add_element(link_div)
+              link_div.add_element(link.to_table)
             end
             # Add links div if needed.
             page_div.add_element(links_div) if links_div.elements.size > 1
