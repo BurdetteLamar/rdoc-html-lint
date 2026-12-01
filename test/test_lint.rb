@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require 'fileutils'
+require 'rexml/document'
+require 'rexml/formatters/pretty'
 
 require "test_helper"
 
@@ -38,6 +40,25 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal(expected_ids.size, actual_ids.size)
     expected_ids.each_with_index do |expected_id, index|
       assert_equal(expected_ids[index], actual_ids[index])
+    end
+  end
+
+  def test_report_ids
+    report_dirpath = File.join('test', 'report')
+    report_dirpath = File.join(report_dirpath, 'Report.html')
+    doc = REXML::Document.new(File.read(report_dirpath))
+    body = doc.elements['//body']
+    expected_element_names = %w[h2 table table table h2 table table table]
+    elements = body.elements.to_a
+    actual_element_names = elements.map {|element| element.name }
+    assert_equal(expected_element_names, actual_element_names)
+    h2 = elements[4]
+    assert_equal('ids.html', h2.text)
+    tables = elements.values_at(5, 6, 7)
+    tables.each do |table|
+      trs = table.elements.to_a
+      p trs.first.elements.first.name
+      # assert_equal('Id', trs[0].text)
     end
   end
 
