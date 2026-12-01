@@ -187,7 +187,9 @@ EOT
             ids_div.add_element(ids_heading)
             page.ids.each do |id|
               next if id.errors.empty?
-              ids_div.add_element(id.to_table)
+              id_div = Html.element('div', {class: 'id'})
+              ids_div.add_element(id_div)
+              id_div.add_element(id.to_table)
             end
             # Add ids div if needed.
             page_div.add_element(ids_div) if ids_div.elements.size > 1
@@ -200,7 +202,9 @@ EOT
               # Bug in RDoc itself causes this (on every page).
               heading.errors.shift if heading.errors.first == "Bad jump: 1 to 3."
               next if heading.errors.empty?
-              headings_div.add_element(heading.to_table)
+              heading_div = Html.element('div', {class: 'heading'})
+              headings_div.add_element(heading_div)
+              heading_div.add_element(heading.to_table)
             end
             # Add headings div if needed.
             page_div.add_element(headings_div) if headings_div.elements.size > 1
