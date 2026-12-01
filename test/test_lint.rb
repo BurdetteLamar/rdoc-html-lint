@@ -110,6 +110,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal(expected_element_classes, actual_element_classes)
   end
 
+  # Test the main elements of the summary.
   def test_report_summary
     report_dirpath = File.join('test', 'report')
     report_dirpath = File.join(report_dirpath, 'Report.html')
@@ -120,6 +121,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal('summary', summary.attributes['class'])
   end
 
+  # Test the main elements of the details.
   def test_report_details
     report_dirpath = File.join('test', 'report')
     report_dirpath = File.join(report_dirpath, 'Report.html')
@@ -130,23 +132,17 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal('details', details.attributes['class'])
   end
 
-  def zzz_test_report_ids
+  # Test the main elements of the pages.
+  def test_report_pages
     report_dirpath = File.join('test', 'report')
     report_dirpath = File.join(report_dirpath, 'Report.html')
     doc = REXML::Document.new(File.read(report_dirpath))
-    body = doc.elements['//body']
-    expected_element_names = %w[h2 table table table h2 table table table]
-    elements = body.elements.to_a
-    actual_element_names = elements.map {|element| element.name }
-    assert_equal(expected_element_names, actual_element_names)
-    h2 = elements[4]
-    assert_equal('ids.html', h2.text)
-    tables = elements.values_at(5, 6, 7)
-    tables.each do |table|
-      trs = table.elements.to_a
-      p trs.first.elements.first.name
-      # assert_equal('Id', trs[0].text)
-    end
+    body = REXML::XPath.first(doc, '/html/body')
+    details = body.elements.to_a[1]
+    pages = details.elements.to_a
+    expected_page_ids = %w[headings.html ids.html]
+    actual_page_ids = pages.map {|page| page.attributes['id'] }
+    assert_equal(expected_page_ids, actual_page_ids)
   end
 
 end
