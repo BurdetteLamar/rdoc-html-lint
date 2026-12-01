@@ -193,6 +193,7 @@ EOT
               next if id.errors.empty?
               id_div = Html.element('div', {class: 'id'})
               ids_div.add_element(id_div)
+              ids_div.add_element('br')
               id_div.add_element(id.to_table)
             end
             # Add ids div if needed.
