@@ -110,6 +110,26 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal(expected_element_classes, actual_element_classes)
   end
 
+  def test_report_summary
+    report_dirpath = File.join('test', 'report')
+    report_dirpath = File.join(report_dirpath, 'Report.html')
+    doc = REXML::Document.new(File.read(report_dirpath))
+    body = REXML::XPath.first(doc, '/html/body')
+    summary = body.elements.to_a[0]
+    assert_equal('div', summary.name)
+    assert_equal('summary', summary.attributes['class'])
+  end
+
+  def test_report_details
+    report_dirpath = File.join('test', 'report')
+    report_dirpath = File.join(report_dirpath, 'Report.html')
+    doc = REXML::Document.new(File.read(report_dirpath))
+    body = REXML::XPath.first(doc, '/html/body')
+    details = body.elements.to_a[1]
+    assert_equal('div', details.name)
+    assert_equal('details', details.attributes['class'])
+  end
+
   def zzz_test_report_ids
     report_dirpath = File.join('test', 'report')
     report_dirpath = File.join(report_dirpath, 'Report.html')
