@@ -165,8 +165,12 @@ EOT
           pages.each_pair do |_, page|
             # Provisionally create page div; add below if needed.
             page_div = Html.element('div', {class: 'page', id: page.path})
-            page_heading = Html.heading(2, page.path)
-            page_div.add_element(page_heading)
+            heading = Html.element('h2')
+            link = heading.add_element('a', {
+              'href' => "../html/#{page.path}"
+            })
+            link.text = page.path
+            page_div.add_element(heading)
 
             # Provisionally create links div; add below if needed.
             links_div = Html.element('div', {class: 'links'})
