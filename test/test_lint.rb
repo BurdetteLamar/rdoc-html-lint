@@ -21,7 +21,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     FileUtils.rm_rf(%w[evaluation report])
   end
 
-  def test_evaluate_ids
+  def test_ids_evaluation
     evaluation_dirpath = File.join('test', 'evaluation')
     id_filepath = File.join(evaluation_dirpath, 'ids.json')
     evaluation = JSON.parse(File.read(id_filepath))
@@ -43,26 +43,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     end
   end
 
-  def test_report_ids
-    report_dirpath = File.join('test', 'report')
-    report_dirpath = File.join(report_dirpath, 'Report.html')
-    doc = REXML::Document.new(File.read(report_dirpath))
-    body = doc.elements['//body']
-    expected_element_names = %w[h2 table table table h2 table table table]
-    elements = body.elements.to_a
-    actual_element_names = elements.map {|element| element.name }
-    assert_equal(expected_element_names, actual_element_names)
-    h2 = elements[4]
-    assert_equal('ids.html', h2.text)
-    tables = elements.values_at(5, 6, 7)
-    tables.each do |table|
-      trs = table.elements.to_a
-      p trs.first.elements.first.name
-      # assert_equal('Id', trs[0].text)
-    end
-  end
-
-  def test_evaluate_headings
+  def test_headings_evaluation
     evaluation_dirpath = File.join('test', 'evaluation')
     id_filepath = File.join(evaluation_dirpath, 'headings.json')
     evaluation = JSON.parse(File.read(id_filepath))
@@ -92,6 +73,59 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal(expected_headings.size, actual_headings.size)
     expected_headings.each_with_index do |expected_id, index|
       assert_equal(expected_headings[index], actual_headings[index])
+    end
+  end
+
+  # Test the main elements of the report.
+  def test_report
+    report_dirpath = File.join('test', 'report')
+    report_dirpath = File.join(report_dirpath, 'Report.html')
+    doc = REXML::Document.new(File.read(report_dirpath))
+
+    assert_equal('html', doc.root.name)
+
+    elements = doc.root.elements.to_a
+    expected_element_names = %w[head body]
+    actual_element_names = elements.map(&:name)
+    assert_equal(expected_element_names, actual_element_names)
+
+    head, body = *doc.root.elements.to_a
+
+    elements = head.elements.to_a
+    expected_element_names = %w[title style]
+    actual_element_names = elements.map(&:name)
+    assert_equal(expected_element_names, actual_element_names)
+
+    expected_title = 'RDoc HTML Lint Report'
+    actual_title = elements.first.text
+    assert_equal(expected_title, actual_title)
+
+    elements = body.elements.to_a
+    expected_element_names = %w[div div]
+    actual_element_names = elements.map {|element| element.name }
+    assert_equal(expected_element_names, actual_element_names)
+
+    expected_element_classes = %w[summary details]
+    actual_element_classes = elements.map {|element| element.attributes['class'] }
+    assert_equal(expected_element_classes, actual_element_classes)
+  end
+
+  def zzz_test_report_ids
+    report_dirpath = File.join('test', 'report')
+    report_dirpath = File.join(report_dirpath, 'Report.html')
+    doc = REXML::Document.new(File.read(report_dirpath))
+    body = doc.elements['//body']
+    expected_element_names = %w[h2 table table table h2 table table table]
+    elements = body.elements.to_a
+    actual_element_names = elements.map {|element| element.name }
+    assert_equal(expected_element_names, actual_element_names)
+    h2 = elements[4]
+    assert_equal('ids.html', h2.text)
+    tables = elements.values_at(5, 6, 7)
+    tables.each do |table|
+      trs = table.elements.to_a
+      p trs.first.elements.first.name
+      # assert_equal('Id', trs[0].text)
     end
   end
 

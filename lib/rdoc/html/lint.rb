@@ -136,6 +136,8 @@ module Rdoc
             pages[path] = page
           end
           html, head, body = Html.html
+          title = head.add_element('title')
+          title.text = 'RDoc HTML Lint Report'
           style = head.add_element('style')
           css = <<EOT
                   *          { font-family: sans-serif }
@@ -162,8 +164,11 @@ module Rdoc
 .label     { color: rgb(255, 255, 255); background-color: rgb(  0,   0,   0) } /* White on black */
 EOT
           style.text = css
-          pages_div = Html.element('div', {class: 'pages'})
-          body.add_element(pages_div)
+
+          summary_div = Html.element('div', {class: 'summary'})
+          body.add_element(summary_div)
+          details_div = Html.element('div', {class: 'details'})
+          body.add_element(details_div)
           pages.each_pair do |_, page|
             # Provisionally create page div; add below if needed.
             page_div = Html.element('div', {class: 'page', id: page.path})
@@ -217,7 +222,7 @@ EOT
             page_div.add_element(headings_div) if headings_div.elements.size > 1
 
             # Add page div if needed.
-            pages_div.add_element(page_div) if page_div.elements.size > 1
+            details_div.add_element(page_div) if page_div.elements.size > 1
           end
           snapshot.write_report(html)
         end
