@@ -139,11 +139,61 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal(expected_page_ids, actual_page_ids)
   end
 
+  def test_report_headings
+    doc = report_doc
+    headings_divs = doc.elements.to_a("//div[@class='headings']")
+    headings_div = headings_divs.first
+    elements =  headings_div.elements.to_a
+    heading_element = elements.shift
+    assert_equal('h3', heading_element.name)
+    assert_equal('Headings', heading_element.text)
+    heading_divs = doc.elements.to_a("//div[@class='heading']")
+    heading_divs.each_with_index do |heading_div, i|
+      divs = heading_div.elements.to_a
+      if i == 0
+        # Formal checks only for first one.
+        assert_equal(1, divs.size)
+        table = divs.first
+        assert_element(table, 'table', sub_element_count: 5)
+        trs = table.elements.to_a
+        label_row = trs[0]
+        assert_element(label_row, 'tr', sub_element_count: 1)
+        cells = label_row.elements.to_a
+        th = cells[0]
+        attributes = {'colspan' => '2', 'class' => 'label'}
+        assert_element(th, 'th', attributes: attributes)
+        row = trs[1]
+        assert_equal(2, row.elements.size)
+        cells = row.elements.to_a
+        th = cells[0]
+        attributes = {'class' => 'label'}
+        assert_element(th, 'th', attributes: attributes, text: 'Lineno')
+        td = cells[1]
+        attributes = {'class' => 'string info'}
+        assert_element(td, 'td', attributes: attributes)
+      end
+    end
+  end
+
   # Return the report an an XML document.
   def report_doc
     report_dirpath = File.join('test', 'report')
     report_dirpath = File.join(report_dirpath, 'Report.html')
     REXML::Document.new(File.read(report_dirpath))
+  end
+
+  def assert_element(element, name, text: nil, attributes: {}, sub_element_count: 0)
+    assert_equal(name, element.name, 'Element name')
+    if text.nil?
+      assert_nil(text, 'Element text')
+    else
+      assert_equal(text, element.text, 'Element text')
+    end
+    assert_equal(attributes.size, element.attributes.size, 'Attribute count')
+    attributes.each_pair do |attr_name, expected_value|
+      assert_equal(expected_value, element.attributes[attr_name], 'Attribute value')
+    end
+    assert_equal(sub_element_count, element.elements.size, 'SubElement count')
   end
 
 end
