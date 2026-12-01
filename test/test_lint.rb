@@ -26,10 +26,10 @@ class Rdoc::Html::TestLint < Minitest::Test
     id_filepath = File.join(evaluation_dirpath, 'ids.json')
     evaluation = JSON.parse(File.read(id_filepath))
     keys = %w[path links headings ids]
-    assert_equal(keys, evaluation.keys)
-    assert_equal('ids.html', evaluation['path'])
-    assert_equal([], evaluation['links'])
-    assert_equal([], evaluation['headings'])
+    assert_equal(keys, evaluation.keys, 'Evaluation keys')
+    assert_equal('ids.html', evaluation['path'], 'Evaluation path')
+    assert_equal([], evaluation['links'], 'Evaluation links')
+    assert_equal([], evaluation['headings'], 'Evaluation headings')
     expected_ids = [
       {"lineno" => 3, "name" => "id", "value" => "Id", "errors" => []},
       {"lineno" => 4, "name" => "id", "value" => "", "errors" => ["Value is empty."]},
@@ -37,9 +37,13 @@ class Rdoc::Html::TestLint < Minitest::Test
       {"lineno" => 6, "name" => "id", "value" => "Duplicate", "errors" => ["Value 'Duplicate' appears 2 times at linenos [5, 6]."]}
     ]
     actual_ids = evaluation['ids']
-    assert_equal(expected_ids.size, actual_ids.size)
+    assert_equal(expected_ids.size, actual_ids.size, 'Id count')
     expected_ids.each_with_index do |expected_id, index|
-      assert_equal(expected_ids[index], actual_ids[index])
+      expected_id =expected_ids[index]
+      actual_id = actual_ids[index]
+      expected_id.each_pair do |key, value|
+        assert_equal(value, actual_id[key], key)
+      end
     end
   end
 
@@ -185,6 +189,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     REXML::Document.new(File.read(report_dirpath))
   end
 
+  # Assertions about an element.
   def assert_element(element, name, text: nil, attributes: {}, sub_element_count: 0)
     assert_equal(name, element.name, 'Element name')
     if text.nil?
