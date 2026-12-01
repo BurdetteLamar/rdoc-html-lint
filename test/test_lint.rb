@@ -78,10 +78,7 @@ class Rdoc::Html::TestLint < Minitest::Test
 
   # Test the main elements of the report.
   def test_report
-    report_dirpath = File.join('test', 'report')
-    report_dirpath = File.join(report_dirpath, 'Report.html')
-    doc = REXML::Document.new(File.read(report_dirpath))
-
+    doc = report_doc
     assert_equal('html', doc.root.name)
 
     elements = doc.root.elements.to_a
@@ -112,9 +109,7 @@ class Rdoc::Html::TestLint < Minitest::Test
 
   # Test the main elements of the summary.
   def test_report_summary
-    report_dirpath = File.join('test', 'report')
-    report_dirpath = File.join(report_dirpath, 'Report.html')
-    doc = REXML::Document.new(File.read(report_dirpath))
+    doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     summary = body.elements.to_a[0]
     assert_equal('div', summary.name)
@@ -123,9 +118,7 @@ class Rdoc::Html::TestLint < Minitest::Test
 
   # Test the main elements of the details.
   def test_report_details
-    report_dirpath = File.join('test', 'report')
-    report_dirpath = File.join(report_dirpath, 'Report.html')
-    doc = REXML::Document.new(File.read(report_dirpath))
+    doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     details = body.elements.to_a[1]
     assert_equal('div', details.name)
@@ -134,15 +127,23 @@ class Rdoc::Html::TestLint < Minitest::Test
 
   # Test the main elements of the pages.
   def test_report_pages
-    report_dirpath = File.join('test', 'report')
-    report_dirpath = File.join(report_dirpath, 'Report.html')
-    doc = REXML::Document.new(File.read(report_dirpath))
+    doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     details = body.elements.to_a[1]
     pages = details.elements.to_a
+    expected_page_names = %w[div div]
+    actual_page_names = pages.map {|page| page.name }
+    assert_equal(expected_page_names, actual_page_names)
     expected_page_ids = %w[headings.html ids.html]
     actual_page_ids = pages.map {|page| page.attributes['id'] }
     assert_equal(expected_page_ids, actual_page_ids)
+  end
+
+  # Return the report an an XML document.
+  def report_doc
+    report_dirpath = File.join('test', 'report')
+    report_dirpath = File.join(report_dirpath, 'Report.html')
+    REXML::Document.new(File.read(report_dirpath))
   end
 
 end
