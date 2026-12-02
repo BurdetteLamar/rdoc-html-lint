@@ -52,10 +52,10 @@ class Rdoc::Html::TestLint < Minitest::Test
     id_filepath = File.join(evaluation_dirpath, 'headings.json')
     evaluation = JSON.parse(File.read(id_filepath))
     keys = %w[path links headings ids]
-    assert_equal(keys, evaluation.keys)
-    assert_equal('headings.html', evaluation['path'])
-    assert_equal([], evaluation['links'])
-    assert_equal([], evaluation['ids'])
+    assert_equal(keys, evaluation.keys, 'Evaluation keys')
+    assert_equal('headings.html', evaluation['path'], 'Evaluation path')
+    assert_equal([], evaluation['links'], 'Evaluation links')
+    assert_equal([], evaluation['ids'],  'Evaluation ids')
     expected_headings = [
       {"lineno" => 3, "level" => "2", "text" => "Should be h1", "errors" => ["First heading should be level 1, not 2.", "Bad jump: 0 to 2."]},
       {"lineno" => 4, "level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
@@ -74,41 +74,45 @@ class Rdoc::Html::TestLint < Minitest::Test
       {"lineno" => 17, "level" => "1", "text" => "H1", "errors" => []}
     ]
     actual_headings = evaluation['headings']
-    assert_equal(expected_headings.size, actual_headings.size)
-    expected_headings.each_with_index do |expected_id, index|
-      assert_equal(expected_headings[index], actual_headings[index])
+    assert_equal(expected_headings.size, actual_headings.size, 'Heading count')
+    expected_headings.each_with_index do |expected_heading, index|
+      expected_heading =expected_headings[index]
+      actual_heading = actual_headings[index]
+      expected_heading.each_pair do |key, value|
+        assert_equal(value, actual_heading[key], key)
+      end
     end
   end
 
   # Test the main elements of the report.
   def test_report
     doc = report_doc
-    assert_equal('html', doc.root.name)
+    assert_equal('html', doc.root.name, 'Root name')
 
     elements = doc.root.elements.to_a
     expected_element_names = %w[head body]
     actual_element_names = elements.map(&:name)
-    assert_equal(expected_element_names, actual_element_names)
+    assert_equal(expected_element_names, actual_element_names, 'Element names')
 
     head, body = *doc.root.elements.to_a
 
     elements = head.elements.to_a
     expected_element_names = %w[title style]
     actual_element_names = elements.map(&:name)
-    assert_equal(expected_element_names, actual_element_names)
+    assert_equal(expected_element_names, actual_element_names, 'Element names')
 
     expected_title = 'RDoc HTML Lint Report'
     actual_title = elements.first.text
-    assert_equal(expected_title, actual_title)
+    assert_equal(expected_title, actual_title, 'Title')
 
     elements = body.elements.to_a
     expected_element_names = %w[div div]
     actual_element_names = elements.map {|element| element.name }
-    assert_equal(expected_element_names, actual_element_names)
+    assert_equal(expected_element_names, actual_element_names, 'Element names')
 
     expected_element_classes = %w[summary details]
     actual_element_classes = elements.map {|element| element.attributes['class'] }
-    assert_equal(expected_element_classes, actual_element_classes)
+    assert_equal(expected_element_classes, actual_element_classes, 'Element classes')
   end
 
   # Test the main elements of the summary.
