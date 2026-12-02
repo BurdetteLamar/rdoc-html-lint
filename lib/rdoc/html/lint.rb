@@ -57,8 +57,8 @@ module Rdoc
           end
         end
 
-        # Download and store each HTML page from the website.
-        # Extract the links to on-site pages and queue them for fetching.
+        # Download and store pages from the website.
+        # Extract the links to on-site pages and queue them for downloading.
         def download
           snapshot_dirpath = options[:snapshot_dirpath] || :new
           snapshot = Snapshot.new(snapshot_dirpath, options)
