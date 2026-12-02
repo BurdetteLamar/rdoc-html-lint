@@ -39,7 +39,7 @@ module Rdoc
         # Extract the links to on-site pages and queue them for fetching.
         def download
           snapshot_dirpath = options[:snapshot_dirpath] || :new
-          snapshot = Snapshot.new(snapshot_dirpath)
+          snapshot = Snapshot.new(snapshot_dirpath, options)
           visited = Set.new   # Visit only once.
           found = Set.new     # Those that are found.
           queue = [BASE_URL]  # Prime with home page.
@@ -47,7 +47,7 @@ module Rdoc
           while (url = queue.shift)
             next if visited.include?(url)
             next if BASE_URL == url + '/'
-            puts "Fetching #{url}"
+            puts "Fetching #{url}" if options[:verbose]
             begin
               response, final_url, _ = Checker.get(url)
               visited << final_url
@@ -99,14 +99,14 @@ module Rdoc
               fail "  #{e.class}: #{e.message}"
             end
           end
-          puts "Wrote #{page_count} files to #{snapshot.html_dirpath}"
+          puts "Wrote #{page_count} files to #{snapshot.html_dirpath}" if options[:verbose]
 
         end
 
         # Evaluate each HTML file.
         def evaluate
           snapshot_dirpath = options[:snapshot_dirpath] || :latest
-          snapshot = Snapshot.new(snapshot_dirpath)
+          snapshot = Snapshot.new(snapshot_dirpath, options)
           pages = {}
           paths = snapshot.html_paths
           paths.each do |path|
@@ -126,7 +126,7 @@ module Rdoc
         # Create a report.
         def report
           snapshot_dirpath = options[:snapshot_dirpath] || :latest
-          snapshot = Snapshot.new(snapshot_dirpath)
+          snapshot = Snapshot.new(snapshot_dirpath, options)
           pages = {}
           paths = snapshot.evaluation_paths
           paths.each do |path|
@@ -663,14 +663,16 @@ EOT
         REPORT_DIRNAME,     REPORT_EXTENSION =     %w[report     .txt]
 
         # The directory paths.
-        attr_accessor :snapshot_dirpath,
+        attr_accessor :options,
+                      :snapshot_dirpath,
                       # These are subdirectories of the above.
                       :html_dirpath,       # Contains downloaded pages.
                       :evaluation_dirpath, # Contains evaluations of those pages.
                       :report_dirpath      # Contains report on evaluations.
 
         # Return a new Snapshot object with an established directory.
-        def initialize(which)
+        def initialize(which, options)
+          self.options = options
           if which == :new
             # New timestamp directory.
             timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
@@ -708,7 +710,7 @@ EOT
           js_dirpath = File.join(self.html_dirpath, 'js')
           FileUtils.mkdir_p(js_dirpath)
           filepath = File.join(js_dirpath, js_path)
-          puts "Writing #{filepath}"
+          puts "Writing #{filepath}" if options[:verbose]
           File.write(filepath, js)
         end
 
@@ -718,7 +720,7 @@ EOT
           css_dirpath = File.join(self.html_dirpath, 'css')
           FileUtils.mkdir_p(css_dirpath)
           filepath = File.join(css_dirpath, css_path)
-          puts "Writing #{filepath}"
+          puts "Writing #{filepath}" if options[:verbose]
           File.write(filepath, css)
         end
 
@@ -740,14 +742,14 @@ EOT
           if file_dirpath != html_dirpath
             FileUtils.mkdir_p(file_dirpath)
           end
-          puts "Writing #{filepath}"
+          puts "Writing #{filepath}" if options[:verbose]
           File.write(filepath, html)
         end
 
         # Read an HMTL file.
         def read_html(path)
           filepath = html_filepath(path)
-          puts "Reading #{filepath}"
+          puts "Reading #{filepath}" if options[:verbose]
           File.read(filepath)
         end
 
@@ -766,7 +768,7 @@ EOT
         def write_offsite_urls(hash)
           dirpath = self.evaluation_dirpath
           filepath = File.join(dirpath, 'offsite.txt')
-          puts "Writing #{filepath}"
+          puts "Writing #{filepath}" if options[:verbose]
           File.open(filepath, 'w') do |file|
             hash.keys.sort.each do |url|
               code = hash[url]
@@ -783,14 +785,14 @@ EOT
           if file_dirpath != html_dirpath
             FileUtils.mkdir_p(file_dirpath)
           end
-          puts "Writing #{filepath}"
+          puts "Writing #{filepath}" if options[:verbose]
           File.write(filepath, json)
         end
 
         # Read evaluation file.
         def read_evaluation(path)
           filepath = evaluation_filepath(path)
-          puts "Reading #{filepath}"
+          puts "Reading #{filepath}" if options[:verbose]
           File.read(filepath)
         end
 
@@ -799,7 +801,7 @@ EOT
           formatter = REXML::Formatters::Pretty.new(2)
           formatter.compact = true
           filepath = File.join(report_dirpath, 'Report.html')
-          puts "Writing #{filepath}"
+          puts "Writing #{filepath}" if options[:verbose]
           File.open(filepath, 'w') do |file|
             formatter.write(html, file)
           end

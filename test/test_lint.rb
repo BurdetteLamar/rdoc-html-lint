@@ -12,7 +12,8 @@ class Rdoc::Html::TestLint < Minitest::Test
     options = {
       evaluate: true,
       report: true,
-      snapshot_dirpath: 'test'
+      snapshot_dirpath: 'test',
+      verbose: false,
     }
     Rdoc::Html::Lint::Checker.new(options)
   end
