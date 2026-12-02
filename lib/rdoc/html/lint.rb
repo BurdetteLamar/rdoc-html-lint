@@ -43,11 +43,18 @@ module Rdoc
           report if options[:report]
         end
 
-        # Copy files
+        # Copy files from a given source directory.
         def copy(source_dirpath)
           snapshot_dirpath = options[:snapshot_dirpath] || :new
           snapshot = Snapshot.new(snapshot_dirpath, options)
           FileUtils.cp_r(source_dirpath, snapshot.snapshot_dirpath, verbose: true)
+          if options[:verbose]
+            snapshot.html_paths.each do |html_path|
+              filepath = File.join(snapshot.html_dirpath, html_path)
+              puts "Stored #{filepath}"
+            end
+            puts "Stored #{snapshot.html_paths.size} files"
+          end
         end
 
         # Download and store each HTML page from the website.
