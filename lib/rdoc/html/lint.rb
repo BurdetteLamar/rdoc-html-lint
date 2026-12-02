@@ -30,9 +30,24 @@ module Rdoc
 
         def initialize(options= {})
           self.options = options
-          download if options[:download]
+          if options.include?(:copy)
+            source_dirpath = options[:copy]
+            if source_dirpath.nil?
+              download
+            else
+              copy(source_dirpath)
+            end
+          end
+          self.options = options
           evaluate if options[:evaluate]
           report if options[:report]
+        end
+
+        # Copy files
+        def copy(source_dirpath)
+          snapshot_dirpath = options[:snapshot_dirpath] || :new
+          snapshot = Snapshot.new(snapshot_dirpath, options)
+          FileUtils.cp_r(source_dirpath, snapshot.snapshot_dirpath, verbose: true)
         end
 
         # Download and store each HTML page from the website.

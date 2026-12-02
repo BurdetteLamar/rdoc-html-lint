@@ -10,11 +10,11 @@ options = {}
 OptionParser.new do |parser|
   parser.banner = 'Usage: rdoc-html-lint [options]'
 
-  parser.on('-d', '--download',
-            "Download each page from the Ruby documentation site.",
-            "Write each page to an '.html' file in <snapshot_directory>/html."
-  ) do
-    options[:download] = true
+  parser.on('-c', '--copy [PATH]',
+            "Specifies the source for copying files to a snapshot directory.",
+            "The default is to copy from the website.",
+            ) do |path|
+    options[:copy] = path
   end
 
   parser.on('-e', '--evaluate',
