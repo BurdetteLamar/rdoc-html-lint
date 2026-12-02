@@ -110,7 +110,7 @@ module Rdoc
                   next unless uri.scheme == 'https'
                   next unless uri.host == 'docs.ruby-lang.org'
                   next unless uri.path.start_with?('/en/master')
-                  uri.fragment = nil # No fragment.
+                  uri.fragment = nil # Discard fragment.
                   link_url = uri.to_s
                   queue << link_url unless visited.include?(link_url)
                 rescue URI::InvalidURIError
@@ -520,6 +520,7 @@ EOT
 
         def self.check_page(page, paths)
           return if page.path.match(/^(LEGAL|NEWS)/)
+          page_link_targets = page.ids.map {|id| '#' + id.value}
           page.links.each do |link|
             case link.type
             when 'class', 'file', 'relative'
@@ -540,12 +541,15 @@ EOT
               code = Checker::CODE_FOR_OFFSITE_PATH[url]
               unless Checker::FOUND_CODES.include?(code)
                 if %w[403].include?(code)
-                  link.warnings << "'#{url}' (#{code})."
+                  link.warnings << "Not found: '#{url}' (#{code})."
                 else
-                  link.errors << "'#{url}' (#{code})."
+                  link.errors << "Not found: '#{url}' (#{code})."
                 end
               end
             when 'fragment'
+              unless page_link_targets.include?(link.href)
+                link.errors << "Not found: '#{link.href}'"
+              end
             when 'invalid'
               link.errors << "Invalid href: '#{link.href}'."
             else
