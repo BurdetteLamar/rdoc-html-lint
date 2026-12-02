@@ -120,8 +120,8 @@ class Rdoc::Html::TestLint < Minitest::Test
     doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     summary = body.elements.to_a[0]
-    assert_equal('div', summary.name)
-    assert_equal('summary', summary.attributes['class'])
+    assert_element(summary, 'div',
+                 attributes: { 'class' => 'summary' })
   end
 
   # Test the main elements of the details.
@@ -129,8 +129,9 @@ class Rdoc::Html::TestLint < Minitest::Test
     doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     details = body.elements.to_a[1]
-    assert_equal('div', details.name)
-    assert_equal('details', details.attributes['class'])
+    assert_element(details, 'div',
+                   attributes: { 'class' => 'details' },
+                   sub_element_count: 2)
   end
 
   # Test the main elements of the pages.
@@ -141,10 +142,10 @@ class Rdoc::Html::TestLint < Minitest::Test
     pages = details.elements.to_a
     expected_page_names = %w[div div]
     actual_page_names = pages.map {|page| page.name }
-    assert_equal(expected_page_names, actual_page_names)
+    assert_equal(expected_page_names, actual_page_names, 'Page names')
     expected_page_ids = %w[headings.html ids.html]
     actual_page_ids = pages.map {|page| page.attributes['id'] }
-    assert_equal(expected_page_ids, actual_page_ids)
+    assert_equal(expected_page_ids, actual_page_ids, 'Page ids')
   end
 
   def test_report_headings
@@ -153,8 +154,8 @@ class Rdoc::Html::TestLint < Minitest::Test
     headings_div = headings_divs.first
     elements =  headings_div.elements.to_a
     heading_element = elements.shift
-    assert_equal('h3', heading_element.name)
-    assert_equal('Headings', heading_element.text)
+    assert_element(heading_element, 'h3',
+                   text: 'Headings')
     heading_divs = doc.elements.to_a("//div[@class='heading']")
     heading_divs.each_with_index do |heading_div, i|
       divs = heading_div.elements.to_a
