@@ -166,13 +166,15 @@ class Rdoc::Html::TestLint < Minitest::Test
         assert_element(table, 'table',
                        sub_element_count: 5)
         trs = table.elements.to_a
-        label_row, lineno_row, level_row, text_row = *trs
+        label_row, lineno_row, level_row, text_row, errors_row = *trs
+        # Label row.
         assert_element(label_row, 'tr',
                        sub_element_count: 1)
         cells = label_row.elements.to_a
         th = cells[0]
         assert_element(th, 'th',
                        attributes: {'colspan' => '2', 'class' => 'label'})
+        # Lineno row.
         assert_equal(2, lineno_row.elements.size)
         cells = lineno_row.elements.to_a
         th = cells[0]
@@ -182,6 +184,7 @@ class Rdoc::Html::TestLint < Minitest::Test
         td = cells[1]
         assert_element(td, 'td',
                        attributes: {'class' => 'string info'})
+        # Level row.
         assert_equal(2, level_row.elements.size)
         cells = level_row.elements.to_a
         th = cells[0]
@@ -191,6 +194,7 @@ class Rdoc::Html::TestLint < Minitest::Test
         td = cells[1]
         assert_element(td, 'td',
                        attributes: {'class' => 'string info'})
+        # Text row.
         assert_equal(2, text_row.elements.size)
         cells = text_row.elements.to_a
         th = cells[0]
@@ -200,6 +204,18 @@ class Rdoc::Html::TestLint < Minitest::Test
         td = cells[1]
         assert_element(td, 'td',
                        attributes: {'class' => 'data info'})
+        # Errors row.
+        assert_equal(2, errors_row.elements.size)
+        cells = errors_row.elements.to_a
+        th = cells[0]
+        assert_element(th, 'th',
+                       attributes: {'class' => 'label'})
+        td = cells[1]
+        assert_element(td, 'td',
+                       sub_element_count: 1)
+        ul = td.elements.to_a[0]
+        assert_element(ul, 'ul',
+                       sub_element_count: (0..))
       end
     end
   end
