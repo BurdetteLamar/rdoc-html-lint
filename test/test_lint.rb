@@ -59,7 +59,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     expected_headings = [
       {"lineno" => 3, "level" => "2", "text" => "Should be h1", "errors" => ["First heading should be level 1, not 2.", "Bad jump: 0 to 2."]},
       {"lineno" => 4, "level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
-      {"lineno" => 5, "level" => "4", "text" => "Bad Jump", "errors" => ["Bad jump: 2 to 4."]},
+      {"lineno" => 5, "level" => "4", "text" => "Bad jump", "errors" => ["Bad jump: 2 to 4."]},
       {"lineno" => 6, "level" => "1", "text" => "H1", "errors" => []},
       {"lineno" => 7, "level" => "2", "text" => "H2", "errors" => []},
       {"lineno" => 8, "level" => "3", "text" => "H3", "errors" => []},
@@ -157,69 +157,148 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_element(heading_element, 'h3',
                    text: 'Headings')
     heading_divs = doc.elements.to_a("//div[@class='heading']")
+    expected = [
+      {
+        lineno: {
+          class: 'string info',
+          text: '3',
+        },
+        level: {
+          class: 'string info',
+          text: '2',
+        },
+        text: {
+          class: 'data bad',
+          text: "'Should be h1'",
+        },
+        errors: [
+          {
+            class: 'string bad',
+            text: 'First heading should be level 1, not 2.',
+          },
+          {
+            class: 'string bad',
+            text: 'Bad jump: 0 to 2.',
+          }
+        ]
+      },
+      {
+        lineno: {
+          class: 'string info',
+          text: '4',
+        },
+        level: {
+          class: 'string info',
+          text: '2',
+        },
+        text: {
+          class: 'data bad',
+          text: "''",
+        },
+        errors: [
+          {
+            class: 'string bad',
+            text: 'Text should not be empty.',
+          },
+        ]
+      },
+      {
+        lineno: {
+          class: 'string info',
+          text: '5',
+        },
+        level: {
+          class: 'string info',
+          text: '4',
+        },
+        text: {
+          class: 'data bad',
+          text: "'Bad jump'",
+        },
+        errors: [
+          {
+            class: 'string bad',
+            text: 'Bad jump: 2 to 4.',
+          },
+        ]
+      },
+    ]
     heading_divs.each_with_index do |heading_div, i|
+      expected_values = expected[i]
       divs = heading_div.elements.to_a
-      if i == 0
-        # Formal checks only for first one.
-        assert_equal(1, divs.size)
-        table = divs.first
-        assert_element(table, 'table',
-                       sub_element_count: 5)
-        trs = table.elements.to_a
-        label_row, lineno_row, level_row, text_row, errors_row = *trs
-        # Label row.
-        assert_element(label_row, 'tr',
-                       sub_element_count: 1)
-        cells = label_row.elements.to_a
-        th = cells[0]
-        assert_element(th, 'th',
-                       attributes: {'colspan' => '2', 'class' => 'label'})
-        # Lineno row.
-        assert_element(lineno_row, 'tr',
-                       sub_element_count: 2)
-        cells = lineno_row.elements.to_a
-        th = cells[0]
-        assert_element(th, 'th',
-                       attributes: {'class' => 'label'},
-                       text: 'Lineno')
-        td = cells[1]
-        assert_element(td, 'td',
-                       attributes: {'class' => 'string info'})
-        # Level row.
-        assert_element(level_row, 'tr',
-                       sub_element_count: 2)
-        cells = level_row.elements.to_a
-        th = cells[0]
-        assert_element(th, 'th',
-                       attributes: {'class' => 'label'},
-                       text: 'Level')
-        td = cells[1]
-        assert_element(td, 'td',
-                       attributes: {'class' => 'string info'})
-        # Text row.
-        assert_element(errors_row, 'tr',
-                       sub_element_count: 2)
-        cells = text_row.elements.to_a
-        th = cells[0]
-        assert_element(th, 'th',
-                       attributes: {'class' => 'label'},
-                       text: 'Text')
-        td = cells[1]
-        assert_element(td, 'td',
-                       attributes: {'class' => 'data info'})
-        # Errors row.
-        assert_element(errors_row, 'tr',
-                       sub_element_count: 2)
-        cells = errors_row.elements.to_a
-        th = cells[0]
-        assert_element(th, 'th',
-                       attributes: {'class' => 'label'})
-        td = cells[1]
-        assert_element(td, 'td',
-                       sub_element_count: 1)
-        ul = td.elements.to_a[0]
-        assert_element(ul, 'ul',
-                       sub_element_count: (0..))
+      assert_equal(1, divs.size)
+      table = divs.first
+      assert_element(table, 'table',
+                     sub_element_count: 5)
+      trs = table.elements.to_a
+      label_row, lineno_row, level_row, text_row, errors_row = *trs
+      # Label row.
+      assert_element(label_row, 'tr',
+                     sub_element_count: 1)
+      cells = label_row.elements.to_a
+      th = cells[0]
+      assert_element(th, 'th',
+                     attributes: {'colspan' => '2', 'class' => 'label'})
+      # Lineno row.
+      assert_element(lineno_row, 'tr',
+                     sub_element_count: 2)
+      cells = lineno_row.elements.to_a
+      th = cells[0]
+      assert_element(th, 'th',
+                     attributes: {'class' => 'label'},
+                     text: 'Lineno')
+      td = cells[1]
+      expected_lineno = expected_values[:lineno]
+      assert_element(td, 'td',
+                     attributes: {'class' => expected_lineno[:class]},
+                     text: expected_lineno[:text],
+                     )
+      # Level row.
+      assert_element(level_row, 'tr',
+                     sub_element_count: 2)
+      cells = level_row.elements.to_a
+      th = cells[0]
+      assert_element(th, 'th',
+                     attributes: {'class' => 'label'},
+                     text: 'Level')
+      td = cells[1]
+      expected_level = expected_values[:level]
+      assert_element(td, 'td',
+                     attributes: {'class' => expected_level[:class]},
+                     text: expected_level[:text],
+                     )
+      # Text row.
+      assert_element(errors_row, 'tr',
+                     sub_element_count: 2)
+      cells = text_row.elements.to_a
+      th = cells[0]
+      assert_element(th, 'th',
+                     attributes: {'class' => 'label'},
+                     text: 'Text')
+      td = cells[1]
+      expected_text = expected_values[:text]
+      assert_element(td, 'td',
+                     attributes: {'class' => expected_text[:class]},
+                     text: expected_text[:text])
+      # Errors row.
+      assert_element(errors_row, 'tr',
+                     sub_element_count: 2)
+      cells = errors_row.elements.to_a
+      th = cells[0]
+      assert_element(th, 'th',
+                     attributes: {'class' => 'label'})
+      td = cells[1]
+      expected_errors = expected_values[:errors]
+      assert_element(td, 'td',
+                     sub_element_count: 1)
+      ul = td.elements.to_a[0]
+      assert_element(ul, 'ul',
+                     sub_element_count: (0..))
+      lis = ul.elements.to_a
+      lis.each_with_index do |li, j|
+        assert_element(li, 'li',
+                       attributes: {'class' => expected_errors[j][:class]},
+                       text: expected_errors[j][:text])
       end
     end
   end

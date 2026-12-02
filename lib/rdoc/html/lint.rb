@@ -558,7 +558,7 @@ EOT
         CSS_CLASSES = {
           lineno: %w[string info],
           level: %w[string info],
-          text: %w[data info],
+          text: %w[data bad],
           errors: %w[string bad],
         }
 
