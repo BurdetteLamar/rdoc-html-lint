@@ -116,7 +116,7 @@ class Rdoc::Html::TestLint < Minitest::Test
   end
 
   # Test the main elements of the summary.
-  def test_report_summary
+  def test_summary_report
     doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     summary = body.elements.to_a[0]
@@ -125,7 +125,7 @@ class Rdoc::Html::TestLint < Minitest::Test
   end
 
   # Test the main elements of the details.
-  def test_report_details
+  def test_details_report
     doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     details = body.elements.to_a[1]
@@ -135,7 +135,7 @@ class Rdoc::Html::TestLint < Minitest::Test
   end
 
   # Test the main elements of the pages.
-  def test_report_pages
+  def test_pages_report
     doc = report_doc
     body = REXML::XPath.first(doc, '/html/body')
     details = body.elements.to_a[1]
@@ -148,7 +148,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal(expected_page_ids, actual_page_ids, 'Page ids')
   end
 
-  def test_report_headings
+  def test_headings_report
     doc = report_doc
     headings_divs = doc.elements.to_a("//div[@class='headings']")
     headings_div = headings_divs.first
@@ -166,16 +166,15 @@ class Rdoc::Html::TestLint < Minitest::Test
         assert_element(table, 'table',
                        sub_element_count: 5)
         trs = table.elements.to_a
-        label_row = trs[0]
+        label_row, lineno_row, level_row, text_row = *trs
         assert_element(label_row, 'tr',
                        sub_element_count: 1)
         cells = label_row.elements.to_a
         th = cells[0]
         assert_element(th, 'th',
                        attributes: {'colspan' => '2', 'class' => 'label'})
-        row = trs[1]
-        assert_equal(2, row.elements.size)
-        cells = row.elements.to_a
+        assert_equal(2, lineno_row.elements.size)
+        cells = lineno_row.elements.to_a
         th = cells[0]
         assert_element(th, 'th',
                        attributes: {'class' => 'label'},
@@ -183,6 +182,24 @@ class Rdoc::Html::TestLint < Minitest::Test
         td = cells[1]
         assert_element(td, 'td',
                        attributes: {'class' => 'string info'})
+        assert_equal(2, level_row.elements.size)
+        cells = level_row.elements.to_a
+        th = cells[0]
+        assert_element(th, 'th',
+                       attributes: {'class' => 'label'},
+                       text: 'Level')
+        td = cells[1]
+        assert_element(td, 'td',
+                       attributes: {'class' => 'string info'})
+        assert_equal(2, text_row.elements.size)
+        cells = text_row.elements.to_a
+        th = cells[0]
+        assert_element(th, 'th',
+                       attributes: {'class' => 'label'},
+                       text: 'Text')
+        td = cells[1]
+        assert_element(td, 'td',
+                       attributes: {'class' => 'data info'})
       end
     end
   end
@@ -206,7 +223,11 @@ class Rdoc::Html::TestLint < Minitest::Test
     attributes.each_pair do |attr_name, expected_value|
       assert_equal(expected_value, element.attributes[attr_name], 'Attribute value')
     end
-    assert_equal(sub_element_count, element.elements.size, 'SubElement count')
+    if sub_element_count.is_a?(Range)
+      assert_includes(sub_element_count, element.elements.size, 'SubElement count')
+    else
+      assert_equal(sub_element_count, element.elements.size, 'SubElement count')
+    end
   end
 
 end
