@@ -215,7 +215,7 @@ class Rdoc::Html::TestLint < Minitest::Test
                        sub_element_count: 1)
         ul = td.elements.to_a[0]
         assert_element(ul, 'ul',
-                       sub_element_count: (0..))
+                       sub_element_count: (0..))  
       end
     end
   end
