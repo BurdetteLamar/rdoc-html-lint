@@ -3,6 +3,7 @@
 require 'fileutils'
 require 'json'
 require 'net/http'
+require 'rbconfig'
 require 'rexml/document'
 require 'rexml/formatters/pretty'
 require 'set'
@@ -29,6 +30,10 @@ module Rdoc
         attr_accessor :options
 
         def initialize(options= {})
+          host_os = RbConfig::CONFIG['host_os']
+          if host_os =~ /mswin|mingw|cygwin/
+            fail host_os
+          end
           self.options = options
           if options.include?(:copy)
             source_dirpath = options[:copy]
@@ -524,51 +529,51 @@ EOT
           page.links.each do |link|
             case link.type
             when 'class', 'file'
-              # link_path, fragment = *link.href.split('#')
-              # page_path_dirname = File.dirname(page.path)
-              # target_path = Pathname(page_path_dirname).join(link_path).cleanpath.to_s
-              # if pages.include?(target_path)
-                # unless fragment.nil? || fragment.empty?
-                #   page = pages[target_path]
-                #   page_link_targets = page.ids.map {|id| id.value}
-                #   unless page_link_targets.include?(fragment)
-                #     link.errors << "Fragment not found for #{link.type} link: #{link.href}"
-                #   end
-                # end
-              # else
-              #   link.errors << "Page not found for #{link.type} link: '#{link.href}'."
-              # end
+              link_path, fragment = *link.href.split('#')
+              page_path_dirname = File.dirname(page.path)
+              target_path = Pathname(page_path_dirname).join(link_path).cleanpath.to_s
+              if pages.include?(target_path)
+                unless fragment.nil? || fragment.empty?
+                  target_page = pages[target_path]
+                  target_page_link_targets = target_page.ids.map {|id| id.value}
+                  unless target_page_link_targets.include?(fragment)
+                    link.errors << "Fragment not found for #{link.type} link: #{link.href}"
+                  end
+                end
+              else
+                link.errors << "Page not found for #{link.type} link: '#{link.href}'."
+              end
             when 'relative'
-              # link_path, fragment = *link.href.split('#')
-              # page_path_dirname = File.dirname(page.path)
-              # target_path = Pathname(page_path_dirname).join(link_path).cleanpath.to_s
-              # if paths.include?(target_path)
-              #   unless fragment.nil? || fragment.empty?
-              #     page = pages[target_path]
-              #     page_link_targets = page.ids.map {|id| id.value}
-              #     unless page_link_targets.include?(fragment)
-              #       link.errors << "Fragment not found for #{link.type} link: #{link.href}"
-              #     end
-              #   end
-              # else
-              #   link.errors << "Page not found for #{link.type} link: '#{link.href}'."
-              # end
+              link_path, fragment = *link.href.split('#')
+              page_path_dirname = File.dirname(page.path)
+              target_path = Pathname(page_path_dirname).join(link_path).cleanpath.to_s
+              if paths.include?(target_path)
+                unless fragment.nil? || fragment.empty?
+                  target_page = pages[target_path]
+                  target_page_link_targets = target_page.ids.map {|id| id.value}
+                  unless target_page_link_targets.include?(fragment)
+                    link.errors << "Fragment not found for #{link.type} link: #{link.href}"
+                  end
+                end
+              else
+                link.errors << "Page not found for #{link.type} link: '#{link.href}'."
+              end
             when 'offsite'
-              # url = link.href.split('#').first
-              # next unless url.start_with?('http')
-              # unless Checker::CODE_FOR_OFFSITE_PATH.include?(url)
-              #   response, _, _ = Checker.get(url)
-              #   code = response.nil? ? '404' : response.code
-              #   Checker::CODE_FOR_OFFSITE_PATH[url] = code
-              # end
-              # code = Checker::CODE_FOR_OFFSITE_PATH[url]
-              # unless Checker::FOUND_CODES.include?(code)
-              #   if %w[403].include?(code)
-              #     link.warnings << "Page not found for #{link.type} link: '#{url}' (#{code})."
-              #   else
-              #     link.errors << "Page not found for #{link.type} link: '#{link.href}' (#{code})."
-              #   end
-              # end
+              url = link.href.split('#').first
+              next unless url.start_with?('http')
+              unless Checker::CODE_FOR_OFFSITE_PATH.include?(url)
+                response, _, _ = Checker.get(url)
+                code = response.nil? ? '404' : response.code
+                Checker::CODE_FOR_OFFSITE_PATH[url] = code
+              end
+              code = Checker::CODE_FOR_OFFSITE_PATH[url]
+              unless Checker::FOUND_CODES.include?(code)
+                if %w[403].include?(code)
+                  link.warnings << "Page not found for #{link.type} link: '#{url}' (#{code})."
+                else
+                  link.errors << "Page not found for #{link.type} link: '#{link.href}' (#{code})."
+                end
+              end
             when 'fragment'
               unless page_link_targets.include?(link.href.sub('#', ''))
                 link.errors << "Fragment not found for #{link.type} link: '#{link.href}'"
