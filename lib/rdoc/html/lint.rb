@@ -32,7 +32,14 @@ module Rdoc
         def initialize(options= {})
           host_os = RbConfig::CONFIG['host_os']
           if host_os =~ /mswin|mingw|cygwin/
-            fail host_os
+            message = <<-EOT
+              Sorry, but host operating system #{host_os} is not supported.
+              That's because the Windows filesystem is not case-sensitive,
+              which means that there cannot be separate directories
+              'File' and 'file', as is required for #{$0} to work properly.
+            EOT
+            puts message
+            exit
           end
           self.options = options
           if options.include?(:copy)
