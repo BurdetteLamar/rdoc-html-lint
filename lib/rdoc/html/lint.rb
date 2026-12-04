@@ -23,9 +23,6 @@ module Rdoc
         OK_CODE = ['200']
         # Both.
         FOUND_CODES = OK_CODE + REDIRECT_CODES
-        # To avoid multiple fetches.
-        CODE_FOR_OFFSITE_PATH = {}
-
 
         attr_accessor :options
 
@@ -154,7 +151,6 @@ module Rdoc
             # Id.check_page(page)
             snapshot.write_evaluation(path, page)
           end
-          snapshot.write_offsite_urls(CODE_FOR_OFFSITE_PATH)
         end
 
         # Create a report.
@@ -303,9 +299,11 @@ EOT
             html = object
             self.html = html
             self.path = path
-            self.headings = Heading.headings(html)
-            self.links = Link.links(html)
             self.ids = Id.ids(html)
+            unless path.start_with?('http')
+              self.links = Link.links(html)
+              self.headings = Heading.headings(html)
+            end
           when Hash
             self.path = object['path']
             self.headings = []
@@ -531,6 +529,7 @@ EOT
         end
 
         def self.check_page(page, paths, pages)
+          offsite_pages = {}
           return if page.path.match(/^(LEGAL|NEWS)/)
           page_link_targets = page.ids.map {|id| id.value}
           page.links.each do |link|
@@ -566,15 +565,22 @@ EOT
                 link.errors << "Page not found for #{link.type} link: '#{link.href}'."
               end
             when 'offsite'
-              url = link.href.split('#').first
+              url, fragment = *link.href.split('#')
               next unless url.start_with?('http')
-              unless Checker::CODE_FOR_OFFSITE_PATH.include?(url)
+              code = nil
+              unless offsite_pages.include?(url)
                 response, _, _ = Checker.get(url)
-                code = response.nil? ? '404' : response.code
-                Checker::CODE_FOR_OFFSITE_PATH[url] = code
+                code = response.nil? ? code : response.code
+                if Checker::FOUND_CODES.include?(code)
+                  offsite_pages[url] = Page.new(response.body, url)
+                end
               end
-              code = Checker::CODE_FOR_OFFSITE_PATH[url]
-              unless Checker::FOUND_CODES.include?(code)
+              offsite_page = offsite_pages[url]
+              if offsite_page
+                unless fragment.nil? || fragment.empty?
+                  p [url, fragment]
+                end
+              else
                 if %w[403].include?(code)
                   link.warnings << "Page not found for #{link.type} link: '#{url}' (#{code})."
                 else
@@ -823,19 +829,6 @@ EOT
         def evaluation_filepath(path)
           filepath = path.sub(File.extname(path), EVALUATION_EXTENSION)
           File.join(evaluation_dirpath, filepath)
-        end
-
-        # Write offsite URLs to file.
-        def write_offsite_urls(hash)
-          dirpath = self.evaluation_dirpath
-          filepath = File.join(dirpath, 'offsite.txt')
-          puts "Writing #{filepath}" if options[:verbose]
-          File.open(filepath, 'w') do |file|
-            hash.keys.sort.each do |url|
-              code = hash[url]
-              file.write("#{code} #{url}\n")
-            end
-          end
         end
 
         # Write JSON evaluation file.
