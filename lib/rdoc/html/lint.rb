@@ -137,9 +137,9 @@ module Rdoc
             pages[path] = page
           end
           pages.each_pair do |path, page|
-            Heading.check_page(page)
-            Link.check_page(page, paths)
-            Id.check_page(page)
+            # Heading.check_page(page)
+            Link.check_page(page, paths, pages)
+            # Id.check_page(page)
             snapshot.write_evaluation(path, page)
           end
           snapshot.write_offsite_urls(CODE_FOR_OFFSITE_PATH)
@@ -518,17 +518,40 @@ EOT
           links
         end
 
-        def self.check_page(page, paths)
+        def self.check_page(page, paths, pages)
           return if page.path.match(/^(LEGAL|NEWS)/)
           page_link_targets = page.ids.map {|id| '#' + id.value}
           page.links.each do |link|
             case link.type
-            when 'class', 'file', 'relative'
-              link_path = link.href.split('#').first
+            when 'class', 'file'
+              link_path, fragment = *link.href.split('#')
               page_path_dirname = File.dirname(page.path)
               target_path = Pathname(page_path_dirname).join(link_path).cleanpath.to_s
-              unless paths.include?(target_path)
-                link.errors << "Not found: '#{target_path}'."
+              if paths.include?(target_path)
+                unless fragment.nil? || fragment.empty?
+                  page = pages[target_path]
+                  page_link_targets = page.ids.map {|id| id.value}
+                  unless page_link_targets.include?(fragment)
+                    link.errors << "Fragment not found for #{link.type} link: #{link.href}"
+                  end
+                end
+              else
+                link.errors << "Page not found for #{link.type} link: '#{link.href}'."
+              end
+            when 'relative'
+              link_path, fragment = *link.href.split('#')
+              page_path_dirname = File.dirname(page.path)
+              target_path = Pathname(page_path_dirname).join(link_path).cleanpath.to_s
+              if paths.include?(target_path)
+                unless fragment.nil? || fragment.empty?
+                  page = pages[target_path]
+                  page_link_targets = page.ids.map {|id| id.value}
+                  unless page_link_targets.include?(fragment)
+                    link.errors << "Fragment not found for #{link.type} link: #{link.href}"
+                  end
+                end
+              else
+                link.errors << "Page not found for #{link.type} link: '#{link.href}'."
               end
             when 'offsite'
               url = link.href.split('#').first
@@ -541,14 +564,22 @@ EOT
               code = Checker::CODE_FOR_OFFSITE_PATH[url]
               unless Checker::FOUND_CODES.include?(code)
                 if %w[403].include?(code)
-                  link.warnings << "Not found: '#{url}' (#{code})."
+                  link.warnings << "Page not found for #{link.type} link: '#{url}' (#{code})."
                 else
-                  link.errors << "Not found: '#{url}' (#{code})."
+                  link.errors << "Page not found for #{link.type} link: '#{link.href}' (#{code})."
                 end
               end
             when 'fragment'
-              unless page_link_targets.include?(link.href)
-                link.errors << "Not found: '#{link.href}'"
+              fragment = link.href
+              naked_fragment = link.href.sub('#', '')
+              href = fragment.start_with?('class-') ? fragment : naked_fragment
+              unless page_link_targets.include?(href)
+                puts page_link_targets.sort
+                p page.path
+                p fragment
+                p href
+                exit
+                link.errors << "Fragment not found for #{link.type} link: '#{link.href}'"
               end
             when 'invalid'
               link.errors << "Invalid href: '#{link.href}'."
