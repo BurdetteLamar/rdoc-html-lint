@@ -60,9 +60,9 @@ module Rdoc
           if options[:verbose]
             snapshot.html_paths.each do |html_path|
               filepath = File.join(snapshot.html_dirpath, html_path)
-              puts "Stored #{filepath}"
+              puts "Stored #{filepath}" if options[:verbose]
             end
-            puts "Stored #{snapshot.html_paths.size} files"
+            puts "Stored #{snapshot.html_paths.size} files" if options[:verbose]
           end
         end
 
@@ -78,7 +78,6 @@ module Rdoc
           while (url = queue.shift)
             next if visited.include?(url)
             next if BASE_URL == url + '/'
-            puts "Fetching #{url}" if options[:verbose]
             begin
               response, final_url, _ = Checker.get(url)
               visited << final_url
@@ -136,6 +135,7 @@ module Rdoc
 
         # Evaluate each HTML file.
         def evaluate
+          offsite_pages = {}
           snapshot_dirpath = options[:snapshot_dirpath] || :latest
           snapshot = Snapshot.new(snapshot_dirpath, options)
           pages = {}
@@ -146,9 +146,9 @@ module Rdoc
             pages[path] = page
           end
           pages.each_pair do |path, page|
-            # Heading.check_page(page)
-            Link.check_page(page, paths, pages)
-            # Id.check_page(page)
+            Heading.check_page(page)
+            Link.check_page(page, paths, pages, offsite_pages)
+            Id.check_page(page)
             snapshot.write_evaluation(path, page)
           end
         end
@@ -372,7 +372,7 @@ EOT
 
       class Id
 
-        PATTERN = /(?<name>\bid)="(?<value>[^"]*)"/
+        PATTERN = /(?<name>\bid|name)="(?<value>[^"]*)"/
         CSS_CLASSES = {
           lineno: %w[string info],
           name: %w[data info],
@@ -528,8 +528,7 @@ EOT
           links
         end
 
-        def self.check_page(page, paths, pages)
-          offsite_pages = {}
+        def self.check_page(page, paths, pages, offsite_pages)
           return if page.path.match(/^(LEGAL|NEWS)/)
           page_link_targets = page.ids.map {|id| id.value}
           page.links.each do |link|
@@ -578,7 +577,9 @@ EOT
               offsite_page = offsite_pages[url]
               if offsite_page
                 unless fragment.nil? || fragment.empty?
-                  p [url, fragment]
+                  unless offsite_page.ids.include?(fragment)
+                    link.errors << "Fragment not found for #{link.type} link: #{link.href}"
+                  end
                 end
               else
                 if %w[403].include?(code)
