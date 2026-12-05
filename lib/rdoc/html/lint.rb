@@ -56,13 +56,14 @@ module Rdoc
         def copy(source_dirpath)
           snapshot_dirpath = options[:snapshot_dirpath] || :new
           snapshot = Snapshot.new(snapshot_dirpath, options)
-          FileUtils.cp_r(source_dirpath, snapshot.snapshot_dirpath, verbose: true)
-          if options[:verbose]
+          quiet = options[:quiet]
+          FileUtils.cp_r(source_dirpath, snapshot.snapshot_dirpath, verbose: !quiet)
+          unless quiet
             snapshot.html_paths.each do |html_path|
               filepath = File.join(snapshot.html_dirpath, html_path)
-              puts "Stored #{filepath}" if options[:verbose]
+              puts "Stored #{filepath}"
             end
-            puts "Stored #{snapshot.html_paths.size} files" if options[:verbose]
+            puts "Stored #{snapshot.html_paths.size} files"
           end
         end
 
@@ -129,7 +130,7 @@ module Rdoc
               fail "  #{e.class}: #{e.message}"
             end
           end
-          puts "Wrote #{page_count} files to #{snapshot.html_dirpath}" if options[:verbose]
+          puts "Wrote #{page_count} files to #{snapshot.html_dirpath}" unless options[:quiet]
 
         end
 
@@ -778,7 +779,7 @@ EOT
           js_dirpath = File.join(self.html_dirpath, 'js')
           FileUtils.mkdir_p(js_dirpath)
           filepath = File.join(js_dirpath, js_path)
-          puts "Writing #{filepath}" if options[:verbose]
+          puts "Writing #{filepath}" unless options[:quiet]
           File.write(filepath, js)
         end
 
@@ -788,7 +789,7 @@ EOT
           css_dirpath = File.join(self.html_dirpath, 'css')
           FileUtils.mkdir_p(css_dirpath)
           filepath = File.join(css_dirpath, css_path)
-          puts "Writing #{filepath}" if options[:verbose]
+          puts "Writing #{filepath}" unless options[:quiet]
           File.write(filepath, css)
         end
 
@@ -810,14 +811,14 @@ EOT
           if file_dirpath != html_dirpath
             FileUtils.mkdir_p(file_dirpath)
           end
-          puts "Writing #{filepath}" if options[:verbose]
+          puts "Writing #{filepath}" unless options[:quiet]
           File.write(filepath, html)
         end
 
         # Read an HMTL file.
         def read_html(path)
           filepath = html_filepath(path)
-          puts "Reading #{filepath}" if options[:verbose]
+          puts "Reading #{filepath}" unless options[:quiet]
           File.read(filepath)
         end
 
@@ -840,14 +841,14 @@ EOT
           if file_dirpath != html_dirpath
             FileUtils.mkdir_p(file_dirpath)
           end
-          puts "Writing #{filepath}" if options[:verbose]
+          puts "Writing #{filepath}" unless options[:quiet]
           File.write(filepath, json)
         end
 
         # Read evaluation file.
         def read_evaluation(path)
           filepath = evaluation_filepath(path)
-          puts "Reading #{filepath}" if options[:verbose]
+          puts "Reading #{filepath}" unless options[:quiet]
           File.read(filepath)
         end
 
@@ -856,7 +857,7 @@ EOT
           formatter = REXML::Formatters::Pretty.new(2)
           formatter.compact = true
           filepath = File.join(report_dirpath, 'Report.html')
-          puts "Writing #{filepath}" if options[:verbose]
+          puts "Writing #{filepath}" unless options[:quiet]
           File.open(filepath, 'w') do |file|
             formatter.write(html, file)
           end

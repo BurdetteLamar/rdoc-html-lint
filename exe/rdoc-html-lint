@@ -41,10 +41,14 @@ OptionParser.new do |parser|
     options[:snapshot_dirpath] = path
   end
 
-  parser.on('-v', '--verbose', 'Enable verbose output.') do
-    options[:verbose] = true
+  parser.on('-q', '--quiet', 'Suppress progress output.') do
+    options[:quiet] = true
   end
 
+  parser.on('-v', '--version', 'Print the version.') do
+    puts Rdoc::Html::Lint::VERSION
+    exit
+  end
   parser.on('-h', '--help', 'Show this help.') do
     puts parser
     exit
