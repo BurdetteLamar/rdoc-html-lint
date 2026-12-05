@@ -11,32 +11,36 @@ OptionParser.new do |parser|
   parser.banner = 'Usage: rdoc-html-lint [options]'
 
   parser.on('-c', '--copy [PATH]',
-            "Specifies the source for copying files to a snapshot directory.",
-            "The default is to copy from the website.",
+            'Copy each HTML file in PATH/html/ to the snapshot directory;',
+            'the default PATH is ./'
+            ) do |path|
+    options[:copy] = path
+  end
+
+  parser.on('-d', '--download',
+            'Copy HTML from the Ruby documentation website',
+            'to subdir html/ in the snapshot directory;' ,
+            'also copies any cited .js and .css files.',
             ) do |path|
     options[:copy] = path
   end
 
   parser.on('-e', '--evaluate',
-            "Evaluate each HTML file in <snapshot_directory>/html.",
-            "Write each evaluation to a '.json' file in <snapshot_directory>/evaluation."
+            'Evaluate each HTML file in subdir html/ in the snapshot directory.',
+            'Write each evaluation to a file in subdir evaluation/ in the snapshot directory.'
   ) do
     options[:evaluate] = true
   end
 
-  message = <<-EOT
-  EOT
   parser.on('-r', '--report',
-            "Read each JSON file in <snapshot_directory>/evaluation.",
-            "Write a report to file <snapshot_directory>/report/Report.html."
+            'Read each evaluation file in subdir evaluation/ in the snapshot directory.',
+            'Write a report to file report/Report.html in the snapshot directory.',
   ) do
     options[:report] = true
   end
 
-  parser.on('-s', '--snapshot-dirpath [DIRPATH]',
-            "Set the snapshot directory.",
-            "For option --report, the default is a new timestamp directory in './snapshot'.",
-            "For options --evaluate and --report, the default is the newest directory in './snapshot'.",
+  parser.on('-s', '--snapshot-dirpath DIRPATH',
+            'Set the snapshot directory.  (Used mostly for testing.)',
             ) do |path|
     options[:snapshot_dirpath] = path
   end
