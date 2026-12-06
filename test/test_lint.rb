@@ -98,25 +98,17 @@ class Rdoc::Html::TestLint < Minitest::Test
     assert_equal([], evaluation['ids'],  'Evaluation ids')
     expected_links = [
       { "lineno" => 6,
-        "href" => "https://docs.ruby-lang.org/en/master",
+        "href" => "https://docs.ruby-lang.org/en/master/Array.html",
         "text" => "Offsite",
         "type" => "offsite",
         "errors" => [],
         "warnings" => []},
-      # {"lineno" => 5, "level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
-      # {"lineno" => 6, "level" => "4", "text" => "Bad jump", "errors" => ["Bad jump: 2 to 4."]},
-      # {"lineno" => 8, "level" => "1", "text" => "H1", "errors" => []},
-      # {"lineno" => 9, "level" => "2", "text" => "H2", "errors" => []},
-      # {"lineno" => 10, "level" => "3", "text" => "H3", "errors" => []},
-      # {"lineno" => 11, "level" => "4", "text" => "H4", "errors" => []},
-      # {"lineno" => 12, "level" => "5", "text" => "H5", "errors" => []},
-      # {"lineno" => 13, "level" => "6", "text" => "H6", "errors" => []},
-      # {"lineno" => 14, "level" => "6", "text" => "H6", "errors" => []},
-      # {"lineno" => 15, "level" => "5", "text" => "H5", "errors" => []},
-      # {"lineno" => 16, "level" => "4", "text" => "H4", "errors" => []},
-      # {"lineno" => 17, "level" => "3", "text" => "H3", "errors" => []},
-      # {"lineno" => 18, "level" => "2", "text" => "H2", "errors" => []},
-      # {"lineno" => 19, "level" => "1", "text" => "H1", "errors" => []}
+      { "lineno" => 7,
+        "href" => "https://docs.ruby-lang.org/en/master/Array.html#method-c-new",
+        "text" => "Offsite with fragment",
+        "type" => "offsite",
+        "errors" => [],
+        "warnings" => []},
     ]
     actual_links = evaluation['links']
     assert_equal(expected_links.size, actual_links.size, 'Link count')

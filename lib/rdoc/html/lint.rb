@@ -578,7 +578,8 @@ EOT
               offsite_page = offsite_pages[url]
               if offsite_page
                 unless fragment.nil? || fragment.empty?
-                  unless offsite_page.ids.include?(fragment)
+                  offsite_page_link_targets = offsite_page.ids.map {|id| id.value}
+                  unless offsite_page_link_targets.include?(fragment)
                     link.errors << "Fragment not found for #{link.type} link: #{link.href}"
                   end
                 end
