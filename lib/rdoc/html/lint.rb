@@ -241,9 +241,11 @@ EOT
             headings_div = Html.element('div', {class: 'headings'})
             headings_heading = Html.heading(3, 'Headings')
             headings_div.add_element(headings_heading)
-            page.headings.each do |heading|
-              # Bug in RDoc itself causes this (on every page).
-              heading.errors.shift if heading.errors.first == "Bad jump: 1 to 3."
+            page.headings.each_with_index do |heading, i|
+              if i == 0
+                # Bug in RDoc itself causes this (on every page).
+                heading.errors.shift if heading.errors.first == "Bad jump: 1 to 3."
+              end
               next if heading.errors.empty?
               heading_div = Html.element('div', {class: 'heading'})
               headings_div.add_element(heading_div)
@@ -755,13 +757,12 @@ EOT
             self.snapshot_dirpath = newest
           else
             # User-specified.
-            dirpath = which
-            html_dirpath = File.join(dirpath, 'html')
+            html_dirpath = which
             unless File.directory?(html_dirpath)
               message = "#{html_dirpath} is not a directory."
               raise RuntimeError.new(message)
             end
-            self.snapshot_dirpath = dirpath
+            self.snapshot_dirpath = html_dirpath
           end
           # Set the other dirpaths.
           self.html_dirpath = File.join(self.snapshot_dirpath, HTML_DIRNAME)
