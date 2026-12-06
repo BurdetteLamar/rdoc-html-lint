@@ -109,6 +109,18 @@ class Rdoc::Html::TestLint < Minitest::Test
         "type" => "offsite",
         "errors" => [],
         "warnings" => []},
+      { "lineno" => 8,
+        "href" => "link_targets.html",
+        "text" => "File",
+        "type" => "file",
+        "errors" => [],
+        "warnings" => []},
+      { "lineno" => 9,
+        "href" => "link_targets.html#target-for-link",
+        "text" => "File",
+        "type" => "file",
+        "errors" => [],
+        "warnings" => []},
     ]
     actual_links = evaluation['links']
     assert_equal(expected_links.size, actual_links.size, 'Link count')
