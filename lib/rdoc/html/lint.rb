@@ -35,8 +35,7 @@ module Rdoc
               which means that there cannot be separate directories
               'File' and 'file', as is required for #{$0} to work properly.
             EOT
-            puts message
-            exit
+            fail message
           end
           self.options = options
           if options.include?(:copy)
@@ -858,7 +857,9 @@ EOT
 
         # Return evaluation paths.
         def evaluation_paths
-          Dir.glob('**/*.json', base: evaluation_dirpath)
+          paths = Dir.glob('**/*.json', base: evaluation_dirpath)
+          paths.delete('Colophon.json')
+          paths
         end
 
         # Return the evaluation filepath for a path.

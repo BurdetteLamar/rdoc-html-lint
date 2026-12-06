@@ -13,7 +13,7 @@ class Rdoc::Html::TestLint < Minitest::Test
       evaluate: true,
       report: true,
       snapshot_dirpath: 'test',
-      silent: true,
+      quiet: true,
     }
     Rdoc::Html::Lint::Checker.new(options)
   end
