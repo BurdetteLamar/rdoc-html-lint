@@ -12,7 +12,9 @@ OptionParser.new do |parser|
 
   parser.on('-c', '--copy [PATH]',
             'Copy each HTML file in PATH/html/ to the snapshot directory;',
-            'the default PATH is ./'
+            'the default PATH is ./',
+            'If option --snapshot-dirpath is not given,',
+            'the snapshot directory is a new timestamp directory in snapshot/.',
             ) do |path|
     options[:copy] = path
   end
@@ -21,13 +23,18 @@ OptionParser.new do |parser|
             'Copy HTML from the Ruby documentation website',
             'to subdir html/ in the snapshot directory;' ,
             'also copies any cited .js and .css files.',
+            'If option --snapshot-dirpath is not given,',
+            'the snapshot directory is a new timestamp directory in snapshot/.',
             ) do |path|
-    options[:copy] = path
+    options[:download] = path
   end
 
   parser.on('-e', '--evaluate',
             'Evaluate each HTML file in subdir html/ in the snapshot directory.',
-            'Write each evaluation to a file in subdir evaluation/ in the snapshot directory.'
+            'Write each evaluation to a file in subdir evaluation/ in the snapshot directory.',
+            'If option --snapshot-dirpath is not given,',
+            'the snapshot directory is a newest directory in snapshot/.'
+
   ) do
     options[:evaluate] = true
   end
@@ -35,6 +42,8 @@ OptionParser.new do |parser|
   parser.on('-r', '--report',
             'Read each evaluation file in subdir evaluation/ in the snapshot directory.',
             'Write a report to file report/Report.html in the snapshot directory.',
+            'If option --snapshot-dirpath is not given,',
+            'the snapshot directory is a newest directory in snapshot/.'
   ) do
     options[:report] = true
   end
@@ -49,11 +58,11 @@ OptionParser.new do |parser|
     options[:quiet] = true
   end
 
-  parser.on('-v', '--version', 'Print the version.') do
+  parser.on('-v', '--version', 'Print the version and exit.') do
     puts Rdoc::Html::Lint::VERSION
     exit
   end
-  parser.on('-h', '--help', 'Show this help.') do
+  parser.on('-h', '--help', 'Show this help and exit.') do
     puts parser
     exit
   end

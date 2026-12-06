@@ -41,11 +41,10 @@ module Rdoc
           self.options = options
           if options.include?(:copy)
             source_dirpath = options[:copy]
-            if source_dirpath.nil?
-              download
-            else
-              copy(source_dirpath)
-            end
+            copy(source_dirpath)
+          end
+          if options.include?(:download)
+            download
           end
           self.options = options
           evaluate if options[:evaluate]
