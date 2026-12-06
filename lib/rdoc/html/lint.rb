@@ -41,7 +41,7 @@ module Rdoc
           self.options = options
           if options.include?(:copy)
             source_dirpath = options[:copy]
-            copy(source_dirpath)
+            copy(source_dirpath, options)
           end
           if options.include?(:download)
             download
@@ -52,9 +52,10 @@ module Rdoc
         end
 
         # Copy files from a given source directory.
-        def copy(source_dirpath)
+        def copy(source_dirpath, options)
           snapshot_dirpath = options[:snapshot_dirpath] || :new
           snapshot = Snapshot.new(snapshot_dirpath, options)
+          snapshot.write_html_colophon(File.expand_path(source_dirpath), options)
           quiet = options[:quiet]
           FileUtils.cp_r(source_dirpath, snapshot.snapshot_dirpath, verbose: !quiet)
           unless quiet
@@ -71,6 +72,7 @@ module Rdoc
         def download
           snapshot_dirpath = options[:snapshot_dirpath] || :new
           snapshot = Snapshot.new(snapshot_dirpath, options)
+          snapshot.write_html_colophon(BASE_URL, options)
           visited = Set.new   # Visit only once.
           found = Set.new     # Those that are found.
           queue = [BASE_URL]  # Prime with home page.
@@ -130,7 +132,6 @@ module Rdoc
             end
           end
           puts "Wrote #{page_count} files to #{snapshot.html_dirpath}" unless options[:quiet]
-
         end
 
         # Evaluate each HTML file.
@@ -138,6 +139,7 @@ module Rdoc
           offsite_pages = {}
           snapshot_dirpath = options[:snapshot_dirpath] || :latest
           snapshot = Snapshot.new(snapshot_dirpath, options)
+          snapshot.write_evaluation_colophon(options)
           pages = {}
           paths = snapshot.html_paths
           paths.each do |path|
@@ -770,6 +772,39 @@ EOT
           FileUtils.mkdir_p(self.html_dirpath)
           FileUtils.mkdir_p(self.evaluation_dirpath)
           FileUtils.mkdir_p(self.report_dirpath)
+        end
+
+        # Write colophon.
+        def write_colophon(dirpath, hash, options)
+          colophon = {
+            Program: "#{File.basename($0)}",
+            Version: "#{Rdoc::Html::Lint::VERSION}",
+            Options: options,
+          }.merge(hash)
+          json = JSON.pretty_generate(colophon.to_h)
+          filepath = File.join(dirpath, 'Colophon.json')
+          puts "Writing #{filepath}" unless options[:quiet]
+          File.write(filepath, json)
+        end
+
+        # Write colophon for html.
+        def write_html_colophon(source, options)
+          timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
+          hash = {
+            Created: timestamp,
+            Source: source,
+          }
+          write_colophon(html_dirpath, hash, options)
+        end
+
+        def write_evaluation_colophon(options)
+          timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
+          source = html_dirpath
+          hash = {
+            Created: timestamp,
+            Source: source,
+          }
+          write_colophon(evaluation_dirpath, hash, options)
         end
 
         # Write a Javascript file.

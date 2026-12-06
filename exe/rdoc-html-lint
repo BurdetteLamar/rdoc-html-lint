@@ -10,7 +10,7 @@ options = {}
 OptionParser.new do |parser|
   parser.banner = 'Usage: rdoc-html-lint [options]'
 
-  parser.on('-c', '--copy [PATH]',
+  parser.on('-c', '--copy PATH',
             'Copy each HTML file in PATH/html/ to the snapshot directory;',
             'the default PATH is ./',
             'If option --snapshot-dirpath is not given,',
