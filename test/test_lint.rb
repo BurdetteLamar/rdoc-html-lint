@@ -55,12 +55,15 @@ class Rdoc::Html::TestLint < Minitest::Test
     ]
     actual_headings = evaluation['headings']
     assert_equal(expected_headings.size, actual_headings.size, 'Heading count')
-    expected_headings.each_with_index do |expected_heading, index|
-      expected_heading = expected_headings[index]
-      actual_heading = actual_headings[index]
+    expected_headings.each_with_index do |expected_heading, i|
+      expected_heading = expected_headings[i]
+      actual_heading = actual_headings[i]
+      if i == 0
+        assert_equal(%w[lineno level text errors], actual_heading.keys)
+      end
       # Check everything before asserting, building a nice message as we go.
       all_correct = true
-      lines = ["Heading #{index}:"]
+      lines = ["Heading #{i}:"]
       # Lineno is sensitive to subtle changes in RDoc itself.
       lineno = actual_heading['lineno'].to_i
       word = (lineno > 0) ? 'Good' : 'Bad'
@@ -79,31 +82,62 @@ class Rdoc::Html::TestLint < Minitest::Test
     end
   end
 
-  def zzz_test_ids_evaluation
-    evaluation_dirpath = File.join('test', 'evaluation')
-    id_filepath = File.join(evaluation_dirpath, 'ids.json')
-    evaluation = JSON.parse(File.read(id_filepath))
+  def test_ids_evaluation
+    # Get the evaluation as JSON.
+    evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
+    ids_filepath = File.join(evaluation_dirpath, %w[test ruby doc ids_md.json])
+    evaluation = JSON.parse(File.read(ids_filepath))
+    # Check the main keys and path.
     keys = %w[path links headings ids]
     assert_equal(keys, evaluation.keys, 'Evaluation keys')
-    assert_equal('ids.html', evaluation['path'], 'Evaluation path')
-    assert_equal([], evaluation['links'], 'Evaluation links')
-    assert_equal([], evaluation['headings'], 'Evaluation headings')
+    assert_equal('test/ruby/doc/ids_md.html', evaluation['path'], 'Evaluation path')
     expected_ids = [
-      {"lineno" => 4, "name" => "id", "value" => "", "errors" => ["Value is empty."]},
-      {"lineno" => 5, "name" => "id", "value" => " ", "errors" => ["Value contains whitespace."]},
-      {"lineno" => 6, "name" => "id", "value" => "Id with whitespace", "errors" => ["Value contains whitespace."]},
-      {"lineno" => 7, "name" => "id", "value" => "xyzzy", "errors" => ["Value 'xyzzy' appears 2 times at linenos [7, 8]."]},
-      {"lineno" => 8, "name" => "id", "value" => "xyzzy", "errors" => ["Value 'xyzzy' appears 2 times at linenos [7, 8]."]},
-      {"lineno" => 10, "name" => "id", "value" => "Id", "errors" => []},
+      {"name" => "id", "value" => "foo", "errors" => []},
+      {"name" => "id", "value" => "foo-dup", "errors" => ["Value 'foo-dup' appears 2 times at linenos [454, 454]."]},
+      {"name" => "id", "value" => "foo-dup", "errors" => ["Value 'foo-dup' appears 2 times at linenos [454, 454]."]},
+      {"name" => "id", "value" => "foo bar", "errors" => ["Value contains whitespace."]},
+      {"name" => "id", "value" => " foo", "errors" => ["Value contains whitespace."]},
+      {"name" => "id", "value" => "foo ", "errors" => ["Value contains whitespace."]},
+      {"name" => "id", "value" => " ", "errors" => ["Value contains whitespace."]},
+      {"name" => "id", "value" => "", "errors" => ["Value is empty."]},
     ]
-    actual_ids = evaluation['ids']
+    actual_ids = evaluation['ids'].select do |id|
+      value = id['value']
+      next unless value
+      value.match('foo') || [' ', ''].include?(value)
+    end
     assert_equal(expected_ids.size, actual_ids.size, 'Id count')
-    expected_ids.each_with_index do |expected_id, index|
-      expected_id =expected_ids[index]
-      actual_id = actual_ids[index]
-      expected_id.each_pair do |key, value|
-        assert_equal(value, actual_id[key], key)
+    expected_ids.each_with_index do |expected_id, i|
+      expected_id = expected_ids[i]
+      actual_id = actual_ids[i]
+      if i == 0
+        assert_equal(%w[lineno name value errors], actual_id.keys)
       end
+      # Check everything before asserting, building a nice message as we go.
+      all_correct = true
+      lines = ["Id #{i}:"]
+      # Lineno is sensitive to subtle changes in RDoc itself.
+      lineno = actual_id['lineno'].to_i
+      word = (lineno > 0) ? 'Good' : 'Bad'
+      lines << "#{word} lineno: expected positive integer; got #{lineno}."
+      # Check the others.
+      expected_id.each_pair do |key, expected_value|
+        actual_value = actual_id[key]
+        if key == 'errors'
+          # Remove the line numbers.
+          (0...expected_value.size).each do |j|
+            expected_value[j] = expected_value[j].gsub(/\d+, \d+/, 'n, n')
+            actual_value[j] = actual_value[j].gsub(/\d+, \d+/, 'n, n')
+          end
+        end
+        # actual_value.strip! if actual_value.respond_to?(:strip!)
+        correct = (expected_value == actual_value)
+        all_correct &&= correct
+        word = correct ? 'Good' : 'Bad'
+        lines << "#{word} #{key}: expected #{expected_value.inspect}; got #{actual_value.inspect}."
+      end
+      message = lines.join("\n  ")
+      assert(all_correct, message)
     end
   end
 
