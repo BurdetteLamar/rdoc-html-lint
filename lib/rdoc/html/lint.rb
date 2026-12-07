@@ -24,7 +24,7 @@ module Rdoc
         # Both.
         FOUND_CODES = OK_CODE + REDIRECT_CODES
 
-        attr_accessor :options
+        attr_accessor :options, :snapshot_dirpath
 
         def initialize(options= {})
           host_os = RbConfig::CONFIG['host_os']
@@ -37,16 +37,17 @@ module Rdoc
             EOT
             fail message
           end
+          self.snapshot_dirpath = nil
           self.options = options
           if options.include?(:copy)
             source_dirpath = options[:copy]
-            copy(source_dirpath, options)
+            self.snapshot_dirpath = copy(source_dirpath, options)
           end
           if options.include?(:download)
-            download
+            self.snapshot_dirpath = download
           end
           self.options = options
-          evaluate if options[:evaluate]
+          self.snapshot_dirpath = evaluate if options[:evaluate]
           report if options[:report]
         end
 
@@ -64,6 +65,7 @@ module Rdoc
             end
             puts "Stored #{snapshot.html_paths.size} files"
           end
+          snapshot.snapshot_dirpath
         end
 
         # Download and store pages from the website.
@@ -131,6 +133,7 @@ module Rdoc
             end
           end
           puts "Wrote #{page_count} files to #{snapshot.html_dirpath}" unless options[:quiet]
+          snapshot.snapshot_dirpath
         end
 
         # Evaluate each HTML file.
@@ -152,6 +155,7 @@ module Rdoc
             Id.check_page(page)
             snapshot.write_evaluation(path, page)
           end
+          snapshot.snapshot_dirpath
         end
 
         # Create a report.

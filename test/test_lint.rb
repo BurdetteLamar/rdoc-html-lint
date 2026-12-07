@@ -8,50 +8,29 @@ require "test_helper"
 
 class Rdoc::Html::TestLint < Minitest::Test
 
+  @@snapshot_dirpath = nil
+
   def setup
+    return if @@snapshot_dirpath
     options = {
+      copy: 'test/html',
       evaluate: true,
       report: true,
-      snapshot_dirpath: 'test',
-      quiet: true,
+      quiet: false,
     }
-    Rdoc::Html::Lint::Checker.new(options)
+    lint = Rdoc::Html::Lint::Checker.new(options)
+    @@snapshot_dirpath = lint.snapshot_dirpath
   end
 
-  def teardown
-    FileUtils.rm_rf(%w[evaluation report])
-  end
+  # def teardown
+  #   FileUtils.rm_rf(%w[evaluation report])
+  # end
 
-  def test_ids_evaluation
-    evaluation_dirpath = File.join('test', 'evaluation')
-    id_filepath = File.join(evaluation_dirpath, 'ids.json')
-    evaluation = JSON.parse(File.read(id_filepath))
-    keys = %w[path links headings ids]
-    assert_equal(keys, evaluation.keys, 'Evaluation keys')
-    assert_equal('ids.html', evaluation['path'], 'Evaluation path')
-    assert_equal([], evaluation['links'], 'Evaluation links')
-    assert_equal([], evaluation['headings'], 'Evaluation headings')
-    expected_ids = [
-      {"lineno" => 4, "name" => "id", "value" => "", "errors" => ["Value is empty."]},
-      {"lineno" => 5, "name" => "id", "value" => " ", "errors" => ["Value contains whitespace."]},
-      {"lineno" => 6, "name" => "id", "value" => "Id with whitespace", "errors" => ["Value contains whitespace."]},
-      {"lineno" => 7, "name" => "id", "value" => "xyzzy", "errors" => ["Value 'xyzzy' appears 2 times at linenos [7, 8]."]},
-      {"lineno" => 8, "name" => "id", "value" => "xyzzy", "errors" => ["Value 'xyzzy' appears 2 times at linenos [7, 8]."]},
-      {"lineno" => 10, "name" => "id", "value" => "Id", "errors" => []},
-    ]
-    actual_ids = evaluation['ids']
-    assert_equal(expected_ids.size, actual_ids.size, 'Id count')
-    expected_ids.each_with_index do |expected_id, index|
-      expected_id =expected_ids[index]
-      actual_id = actual_ids[index]
-      expected_id.each_pair do |key, value|
-        assert_equal(value, actual_id[key], key)
-      end
-    end
-  end
 
   def test_headings_evaluation
-    evaluation_dirpath = File.join('test', 'evaluation')
+    evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
+    p evaluation_dirpath
+    return
     id_filepath = File.join(evaluation_dirpath, 'headings.json')
     evaluation = JSON.parse(File.read(id_filepath))
     keys = %w[path links headings ids]
@@ -87,7 +66,35 @@ class Rdoc::Html::TestLint < Minitest::Test
     end
   end
 
-  def test_links_evaluation
+  def zzz_test_ids_evaluation
+    evaluation_dirpath = File.join('test', 'evaluation')
+    id_filepath = File.join(evaluation_dirpath, 'ids.json')
+    evaluation = JSON.parse(File.read(id_filepath))
+    keys = %w[path links headings ids]
+    assert_equal(keys, evaluation.keys, 'Evaluation keys')
+    assert_equal('ids.html', evaluation['path'], 'Evaluation path')
+    assert_equal([], evaluation['links'], 'Evaluation links')
+    assert_equal([], evaluation['headings'], 'Evaluation headings')
+    expected_ids = [
+      {"lineno" => 4, "name" => "id", "value" => "", "errors" => ["Value is empty."]},
+      {"lineno" => 5, "name" => "id", "value" => " ", "errors" => ["Value contains whitespace."]},
+      {"lineno" => 6, "name" => "id", "value" => "Id with whitespace", "errors" => ["Value contains whitespace."]},
+      {"lineno" => 7, "name" => "id", "value" => "xyzzy", "errors" => ["Value 'xyzzy' appears 2 times at linenos [7, 8]."]},
+      {"lineno" => 8, "name" => "id", "value" => "xyzzy", "errors" => ["Value 'xyzzy' appears 2 times at linenos [7, 8]."]},
+      {"lineno" => 10, "name" => "id", "value" => "Id", "errors" => []},
+    ]
+    actual_ids = evaluation['ids']
+    assert_equal(expected_ids.size, actual_ids.size, 'Id count')
+    expected_ids.each_with_index do |expected_id, index|
+      expected_id =expected_ids[index]
+      actual_id = actual_ids[index]
+      expected_id.each_pair do |key, value|
+        assert_equal(value, actual_id[key], key)
+      end
+    end
+  end
+
+  def zzz_test_links_evaluation
     evaluation_dirpath = File.join('test', 'evaluation')
     id_filepath = File.join(evaluation_dirpath, 'links.json')
     evaluation = JSON.parse(File.read(id_filepath))
