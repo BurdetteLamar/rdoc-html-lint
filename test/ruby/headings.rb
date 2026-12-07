@@ -18,7 +18,7 @@
 #
 # === h3 after h4 is okay
 #
-# == h2 after h2 is okay
+# == h2 after h3 is okay
 #
 # = h1 after h2 is okay
 #

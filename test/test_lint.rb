@@ -29,40 +29,54 @@ class Rdoc::Html::TestLint < Minitest::Test
 
   def test_headings_evaluation
     evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
-    p evaluation_dirpath
-    return
-    id_filepath = File.join(evaluation_dirpath, 'headings.json')
-    evaluation = JSON.parse(File.read(id_filepath))
+    headings_filepath = File.join(evaluation_dirpath, 'Headings.json')
+    evaluation = JSON.parse(File.read(headings_filepath))
     keys = %w[path links headings ids]
     assert_equal(keys, evaluation.keys, 'Evaluation keys')
-    assert_equal('headings.html', evaluation['path'], 'Evaluation path')
-    assert_equal([], evaluation['links'], 'Evaluation links')
-    assert_equal([], evaluation['ids'],  'Evaluation ids')
+    assert_equal('Headings.html', evaluation['path'], 'Evaluation path')
+    assert_equal(19, evaluation['links'].size, 'Evaluation links')
+    assert_equal(62, evaluation['ids'].size,  'Evaluation ids')
     expected_headings = [
-      {"lineno" => 4, "level" => "2", "text" => "First heading should be h1", "errors" => ["First heading should be level 1, not 2.", "Bad jump: 0 to 2."]},
-      {"lineno" => 5, "level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
-      {"lineno" => 6, "level" => "4", "text" => "Bad jump", "errors" => ["Bad jump: 2 to 4."]},
-      {"lineno" => 8, "level" => "1", "text" => "H1", "errors" => []},
-      {"lineno" => 9, "level" => "2", "text" => "H2", "errors" => []},
-      {"lineno" => 10, "level" => "3", "text" => "H3", "errors" => []},
-      {"lineno" => 11, "level" => "4", "text" => "H4", "errors" => []},
-      {"lineno" => 12, "level" => "5", "text" => "H5", "errors" => []},
-      {"lineno" => 13, "level" => "6", "text" => "H6", "errors" => []},
-      {"lineno" => 14, "level" => "6", "text" => "H6", "errors" => []},
-      {"lineno" => 15, "level" => "5", "text" => "H5", "errors" => []},
-      {"lineno" => 16, "level" => "4", "text" => "H4", "errors" => []},
-      {"lineno" => 17, "level" => "3", "text" => "H3", "errors" => []},
-      {"lineno" => 18, "level" => "2", "text" => "H2", "errors" => []},
-      {"lineno" => 19, "level" => "1", "text" => "H1", "errors" => []}
+      {"level" => "1", "text" => "class Headings", "errors" => []},
+      {"level" => "3", "text" => "should be h2", "errors" => ["Bad jump: 1 to 3."]},
+      {"level" => "1", "text" => "second h1 is okay", "errors" => []},
+      {"level" => "2", "text" => "h2 after h1 is okay", "errors" => []},
+      {"level" => "3", "text" => "h3 after h2 is okay", "errors" => []},
+      {"level" => "4", "text" => "h4 after h3 is okay", "errors" => []},
+      {"level" => "5", "text" => "h5 after h4 is okay", "errors" => []},
+      {"level" => "6", "text" => "h6 after h5 is okay", "errors" => []},
+      {"level" => "5", "text" => "h5 after h6 is okay", "errors" => []},
+      {"level" => "4", "text" => "h4 after h5 is okay", "errors" => []},
+      {"level" => "3", "text" => "h3 after h4 is okay", "errors" => []},
+      {"level" => "2", "text" => "h2 after h3 is okay", "errors" => []},
+      {"level" => "1", "text" => "h1 after h2 is okay", "errors" => []},
+      {"level" => "4", "text" => "h4 after h1 is not okay", "errors" => ["Bad jump: 1 to 4."]},
+      {"level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
+      {"level" => "3", "text" => "On This Page", "errors" => []},
     ]
     actual_headings = evaluation['headings']
     assert_equal(expected_headings.size, actual_headings.size, 'Heading count')
     expected_headings.each_with_index do |expected_heading, index|
       expected_heading = expected_headings[index]
       actual_heading = actual_headings[index]
-      expected_heading.each_pair do |key, value|
-        assert_equal(value, actual_heading[key], key)
+      # Check everything before asserting, building a nice message as we go.
+      all_correct = true
+      lines = ["Heading #{index}:"]
+      # Lineno is sensitive to subtle changes in RDoc itself.
+      lineno = actual_heading['lineno'].to_i
+      word = (lineno > 0) ? 'Good' : 'Bad'
+      lines << "#{word} lineno: expected positive integer; got #{lineno}."
+      # Check the others.
+      expected_heading.each_pair do |key, expected_value|
+        actual_value = actual_heading[key]
+        actual_value.strip! if actual_value.respond_to?(:strip!)
+        correct = (expected_value == actual_value)
+        all_correct &&= correct
+        word = correct ? 'Good' : 'Bad'
+        lines << "#{word} #{key}: expected #{expected_value.inspect}; got #{actual_value.inspect}."
       end
+      message = lines.join("\n  ")
+      assert(all_correct, message)
     end
   end
 
