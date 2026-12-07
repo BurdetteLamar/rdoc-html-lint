@@ -51,6 +51,7 @@ class Rdoc::Html::TestLint < Minitest::Test
       {"level" => "1", "text" => "h1 after h2 is okay", "errors" => []},
       {"level" => "4", "text" => "h4 after h1 is not okay", "errors" => ["Bad jump: 1 to 4."]},
       {"level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
+      {"level" => "3", "text" => "Public Class Methods", "errors" => []},
       {"level" => "3", "text" => "On This Page", "errors" => []},
     ]
     actual_headings = evaluation['headings']
@@ -71,6 +72,77 @@ class Rdoc::Html::TestLint < Minitest::Test
       # Check the others.
       expected_heading.each_pair do |key, expected_value|
         actual_value = actual_heading[key]
+        actual_value.strip! if actual_value.respond_to?(:strip!)
+        correct = (expected_value == actual_value)
+        all_correct &&= correct
+        word = correct ? 'Good' : 'Bad'
+        lines << "#{word} #{key}: expected #{expected_value.inspect}; got #{actual_value.inspect}."
+      end
+      message = lines.join("\n  ")
+      assert(all_correct, message)
+    end
+  end
+
+  def test_links_evaluation
+    # Get the evaluation as JSON.
+    evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
+    links_filepath = File.join(evaluation_dirpath, %w[test ruby doc links_md.json])
+    evaluation = JSON.parse(File.read(links_filepath))
+    # Check the main keys and path.
+    keys = %w[path links headings ids]
+    assert_equal(keys, evaluation.keys, 'Evaluation keys')
+    assert_equal('test/ruby/doc/links_md.html', evaluation['path'], 'Evaluation path')
+    # Check the links.
+    expected_links = [
+      {"href" => "https://docs.ruby-lang.org/en/master/Array.html",
+       "text" => "test: good offsite",
+       "type" => "offsite",
+       "errors" => [],
+       "warnings" => []},
+      {"href" => "https://docs.ruby-lang.org/en/master/Array.html#method-c-new",
+       "text" => "test: good offsite with fragment",
+       "type" => "offsite",
+       "errors" => [],
+       "warnings" => []},
+      {"href" => "../../../Headings.html",
+       "text" => "test: good relative",
+       "type" => "relative",
+       "errors" => [],
+       "warnings" => []},
+      {"href" => "../../../Headings.html#method-c-new",
+       "text" => "test: good relative with fragment",
+       "type" => "relative",
+       "errors" => [],
+       "warnings" => []},
+      {"href" => "https://docs.ruby-lang.org/en/master/Nosuch.html",
+       "text" => "test: bad offsite",
+       "type" => "offsite",
+       "errors" => ["Page not found for offsite link: 'https://docs.ruby-lang.org/en/master/Nosuch.html' (404)."],
+       "warnings" => []},
+      {"href" => "https://docs.ruby-lang.org/en/master/Array.html#method-c-nosuch",
+       "text" => "test: offsite with bad fragment",
+       "type" => "offsite",
+       "errors" => ["Fragment not found for offsite link: https://docs.ruby-lang.org/en/master/Array.html#method-c-nosuch"],
+       "warnings" => []},
+    ]
+    actual_links = evaluation['links'].select {|link| link['text'].match('test: ') }
+    assert_equal(expected_links.size, actual_links.size, 'Link count')
+    expected_links.each_with_index do |expected_link, i|
+      expected_link = expected_links[i]
+      actual_link = actual_links[i]
+      if i == 0
+        assert_equal(%w[lineno href text type errors warnings], actual_link.keys)
+      end
+      # Check everything before asserting, building a nice message as we go.
+      all_correct = true
+      lines = ["Link #{i}:"]
+      # Lineno is sensitive to subtle changes in RDoc itself.
+      lineno = actual_link['lineno'].to_i
+      word = (lineno > 0) ? 'Good' : 'Bad'
+      lines << "#{word} lineno: expected positive integer; got #{lineno}."
+      # Check the others.
+      expected_link.each_pair do |key, expected_value|
+        actual_value = actual_link[key]
         actual_value.strip! if actual_value.respond_to?(:strip!)
         correct = (expected_value == actual_value)
         all_correct &&= correct

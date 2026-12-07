@@ -28,4 +28,8 @@
 #
 class Headings
 
+  def initialize
+
+  end
+
 end
