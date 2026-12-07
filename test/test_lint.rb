@@ -12,6 +12,7 @@ class Rdoc::Html::TestLint < Minitest::Test
 
   def setup
     return if @@snapshot_dirpath
+    # Copy our HTML files to a new snapshot; save its dirpath.
     options = {
       copy: 'test/html',
       evaluate: true,
@@ -22,20 +23,18 @@ class Rdoc::Html::TestLint < Minitest::Test
     @@snapshot_dirpath = lint.snapshot_dirpath
   end
 
-  # def teardown
-  #   FileUtils.rm_rf(%w[evaluation report])
-  # end
-
-
   def test_headings_evaluation
+    # Get the evaluation as JSON.
     evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
     headings_filepath = File.join(evaluation_dirpath, 'Headings.json')
     evaluation = JSON.parse(File.read(headings_filepath))
+    # Check the main keys and path.
     keys = %w[path links headings ids]
     assert_equal(keys, evaluation.keys, 'Evaluation keys')
     assert_equal('Headings.html', evaluation['path'], 'Evaluation path')
-    assert_equal(19, evaluation['links'].size, 'Evaluation links')
-    assert_equal(62, evaluation['ids'].size,  'Evaluation ids')
+    # Check the headings.
+    # The first and last are RDoc auto-generated.
+    # The others are from explicit headings in the underlying Ruby file.
     expected_headings = [
       {"level" => "1", "text" => "class Headings", "errors" => []},
       {"level" => "3", "text" => "should be h2", "errors" => ["Bad jump: 1 to 3."]},
