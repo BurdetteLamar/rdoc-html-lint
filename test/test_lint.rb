@@ -124,6 +124,16 @@ class Rdoc::Html::TestLint < Minitest::Test
        "type" => "offsite",
        "errors" => ["Fragment not found for offsite link: https://docs.ruby-lang.org/en/master/Array.html#method-c-nosuch"],
        "warnings" => []},
+      {"href" => "Nosuch.html",
+       "text" => "test: bad class",
+       "type" => "class",
+       "errors" => ["Page not found for class link: 'Nosuch.html'."],
+       "warnings" => []},
+      {"href" => "Headings.html#nosuch",
+       "text" => "test: class with bad fragment",
+       "type" => "class",
+       "errors" => ["Fragment not found for class link: Headings.html#nosuch"],
+       "warnings" => []},
     ]
     actual_links = evaluation['links'].select {|link| link['text'].match('test: ') }
     assert_equal(expected_links.size, actual_links.size, 'Link count')

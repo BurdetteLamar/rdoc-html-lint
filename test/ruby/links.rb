@@ -1,18 +1,32 @@
 # :markup: markdown
 #
-# - [test: good offsite][test: good offsite]
-# - [test: good offsite with fragment][test: good offsite with fragment]
-# - [test: good class][test: good class]
-# - [test: good class with fragment][test: good class with fragment]
-# - [test: bad offsite][test: bad offsite]
-# - [test: offsite with bad fragment][test: offsite with bad fragment]
+# # Links for Testing
 #
-# [test: good offsite]:                https://docs.ruby-lang.org/en/master/Array.html
-# [test: good offsite with fragment]:  https://docs.ruby-lang.org/en/master/Array.html#method-c-new
-# [test: good class]:               rdoc-ref:Headings
-# [test: good class with fragment]: Headings.html#method-c-new
-# [test: bad offsite]:                 https://docs.ruby-lang.org/en/master/Nosuch.html
-# [test: offsite with bad fragment]:   https://docs.ruby-lang.org/en/master/Array.html#method-c-nosuch
+# ## Good Links
+#
+# - [test: good offsite][good offsite]
+# - [test: good offsite with fragment][good offsite with fragment]
+# - [test: good class][good class]
+# - [test: good class with fragment][good class with fragment]
+#
+# ## Bad Links
+#
+# - [test: bad offsite][bad offsite]
+# - [test: offsite with bad fragment][offsite with bad fragment]
+# - [test: bad class][bad class]
+# - [test: class with bad fragment][class with bad fragment]
+#
+# ## References
+#
+# [good offsite]:               https://docs.ruby-lang.org/en/master/Array.html
+# [good offsite with fragment]: https://docs.ruby-lang.org/en/master/Array.html#method-c-new
+# [good class]:                 rdoc-ref:Headings
+# [good class with fragment]:   Headings.html#method-c-new
+#
+# [bad offsite]:                https://docs.ruby-lang.org/en/master/Nosuch.html
+# [offsite with bad fragment]:  https://docs.ruby-lang.org/en/master/Array.html#method-c-nosuch
+# [bad class]:                  Nosuch.html
+# [class with bad fragment]:    Headings.html#nosuch
 
 class Links
 
