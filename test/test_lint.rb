@@ -144,6 +144,16 @@ class Rdoc::Html::TestLint < Minitest::Test
        "type" => "class",
        "errors" => ["Fragment not found for class link: Headings.html#nosuch"],
        "warnings" => []},
+      {"href" => "test/ruby/nosuch_md.html",
+       "text" => "test: bad file",
+       "type" => "file",
+       "errors" => ["Page not found for file link: 'test/ruby/nosuch_md.html'."],
+       "warnings" => []},
+      {"href" => "test/ruby/file_md.html#nosuch",
+       "text" => "test: file with bad fragment",
+       "type" => "file",
+       "errors" => ["Fragment not found for file link: test/ruby/file_md.html#nosuch"],
+       "warnings" => []},
     ]
     actual_links = evaluation['links'].select {|link| link['text'].match('test: ') }
     assert_equal(expected_links.size, actual_links.size, 'Link count')
