@@ -86,12 +86,12 @@ class Rdoc::Html::TestLint < Minitest::Test
   def test_links_evaluation
     # Get the evaluation as JSON.
     evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
-    links_filepath = File.join(evaluation_dirpath, %w[test ruby doc links_md.json])
+    links_filepath = File.join(evaluation_dirpath, 'Links.json')
     evaluation = JSON.parse(File.read(links_filepath))
     # Check the main keys and path.
     keys = %w[path links headings ids]
     assert_equal(keys, evaluation.keys, 'Evaluation keys')
-    assert_equal('test/ruby/doc/links_md.html', evaluation['path'], 'Evaluation path')
+    assert_equal('Links.html', evaluation['path'], 'Evaluation path')
     # Check the links.
     expected_links = [
       {"href" => "https://docs.ruby-lang.org/en/master/Array.html",
@@ -104,14 +104,14 @@ class Rdoc::Html::TestLint < Minitest::Test
        "type" => "offsite",
        "errors" => [],
        "warnings" => []},
-      {"href" => "../../../Headings.html",
-       "text" => "test: good relative",
-       "type" => "relative",
+      {"href" => "Headings.html",
+       "text" => "test: good class",
+       "type" => "class",
        "errors" => [],
        "warnings" => []},
-      {"href" => "../../../Headings.html#method-c-new",
-       "text" => "test: good relative with fragment",
-       "type" => "relative",
+      {"href" => "Headings.html#method-c-new",
+       "text" => "test: good class with fragment",
+       "type" => "class",
        "errors" => [],
        "warnings" => []},
       {"href" => "https://docs.ruby-lang.org/en/master/Nosuch.html",
