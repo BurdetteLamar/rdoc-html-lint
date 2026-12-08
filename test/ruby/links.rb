@@ -8,6 +8,8 @@
 # - [test: good offsite with fragment][good offsite with fragment]
 # - [test: good class][good class]
 # - [test: good class with fragment][good class with fragment]
+# - [test: good file][good file]
+# - [test: good file with fragment][good file with fragment]
 #
 # ## Bad Links
 #
@@ -22,6 +24,8 @@
 # [good offsite with fragment]: https://docs.ruby-lang.org/en/master/Array.html#method-c-new
 # [good class]:                 rdoc-ref:Headings
 # [good class with fragment]:   Headings.html#method-c-new
+# [good file]:                  test/ruby/file_md.html
+# [good file with fragment]:    test/ruby/file_md.html#heading
 #
 # [bad offsite]:                https://docs.ruby-lang.org/en/master/Nosuch.html
 # [offsite with bad fragment]:  https://docs.ruby-lang.org/en/master/Array.html#method-c-nosuch
