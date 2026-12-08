@@ -157,26 +157,26 @@ class Rdoc::Html::TestLint < Minitest::Test
   def test_ids_evaluation
     # Get the evaluation as JSON.
     evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
-    ids_filepath = File.join(evaluation_dirpath, %w[test ruby doc ids_md.json])
+    ids_filepath = File.join(evaluation_dirpath, 'Ids.json')
     evaluation = JSON.parse(File.read(ids_filepath))
     # Check the main keys and path.
     keys = %w[path links headings ids]
     assert_equal(keys, evaluation.keys, 'Evaluation keys')
-    assert_equal('test/ruby/doc/ids_md.html', evaluation['path'], 'Evaluation path')
+    assert_equal('Ids.html', evaluation['path'], 'Evaluation path')
     expected_ids = [
-      {"name" => "id", "value" => "foo", "errors" => []},
-      {"name" => "id", "value" => "foo-dup", "errors" => ["Value 'foo-dup' appears 2 times at linenos [454, 454]."]},
-      {"name" => "id", "value" => "foo-dup", "errors" => ["Value 'foo-dup' appears 2 times at linenos [454, 454]."]},
-      {"name" => "id", "value" => "foo bar", "errors" => ["Value contains whitespace."]},
-      {"name" => "id", "value" => " foo", "errors" => ["Value contains whitespace."]},
-      {"name" => "id", "value" => "foo ", "errors" => ["Value contains whitespace."]},
+      {"name" => "id", "value" => "test", "errors" => []},
+      {"name" => "id", "value" => "test-dup", "errors" => ["Value 'test-dup' appears 2 times at linenos [454, 454]."]},
+      {"name" => "id", "value" => "test-dup", "errors" => ["Value 'test-dup' appears 2 times at linenos [454, 454]."]},
+      {"name" => "id", "value" => "test test", "errors" => ["Value contains whitespace."]},
+      {"name" => "id", "value" => " test", "errors" => ["Value contains whitespace."]},
+      {"name" => "id", "value" => "test ", "errors" => ["Value contains whitespace."]},
       {"name" => "id", "value" => " ", "errors" => ["Value contains whitespace."]},
       {"name" => "id", "value" => "", "errors" => ["Value is empty."]},
     ]
     actual_ids = evaluation['ids'].select do |id|
       value = id['value']
       next unless value
-      value.match('foo') || [' ', ''].include?(value)
+      value.match('test') || [' ', ''].include?(value)
     end
     assert_equal(expected_ids.size, actual_ids.size, 'Id count')
     expected_ids.each_with_index do |expected_id, i|
