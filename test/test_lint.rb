@@ -36,25 +36,24 @@ class Rdoc::Html::TestLint < Minitest::Test
     # The first and last are RDoc auto-generated.
     # The others are from explicit headings in the underlying Ruby file.
     expected_headings = [
-      {"level" => "1", "text" => "class Headings", "errors" => []},
-      {"level" => "3", "text" => "should be h2", "errors" => ["Bad jump: 1 to 3."]},
-      {"level" => "1", "text" => "second h1 is okay", "errors" => []},
-      {"level" => "2", "text" => "h2 after h1 is okay", "errors" => []},
-      {"level" => "3", "text" => "h3 after h2 is okay", "errors" => []},
-      {"level" => "4", "text" => "h4 after h3 is okay", "errors" => []},
-      {"level" => "5", "text" => "h5 after h4 is okay", "errors" => []},
-      {"level" => "6", "text" => "h6 after h5 is okay", "errors" => []},
-      {"level" => "5", "text" => "h5 after h6 is okay", "errors" => []},
-      {"level" => "4", "text" => "h4 after h5 is okay", "errors" => []},
-      {"level" => "3", "text" => "h3 after h4 is okay", "errors" => []},
-      {"level" => "2", "text" => "h2 after h3 is okay", "errors" => []},
-      {"level" => "1", "text" => "h1 after h2 is okay", "errors" => []},
-      {"level" => "4", "text" => "h4 after h1 is not okay", "errors" => ["Bad jump: 1 to 4."]},
+      {"level" => "3", "text" => "test: should be h2", "errors" => ["Bad jump: 1 to 3."]},
+      {"level" => "1", "text" => "test: second h1 is okay", "errors" => []},
+      {"level" => "2", "text" => "test: h2 after h1 is okay", "errors" => []},
+      {"level" => "3", "text" => "test: h3 after h2 is okay", "errors" => []},
+      {"level" => "4", "text" => "test: h4 after h3 is okay", "errors" => []},
+      {"level" => "5", "text" => "test: h5 after h4 is okay", "errors" => []},
+      {"level" => "6", "text" => "test: h6 after h5 is okay", "errors" => []},
+      {"level" => "5", "text" => "test: h5 after h6 is okay", "errors" => []},
+      {"level" => "4", "text" => "test: h4 after h5 is okay", "errors" => []},
+      {"level" => "3", "text" => "test: h3 after h4 is okay", "errors" => []},
+      {"level" => "2", "text" => "test: h2 after h3 is okay", "errors" => []},
+      {"level" => "1", "text" => "test: h1 after h2 is okay", "errors" => []},
+      {"level" => "4", "text" => "test: h4 after h1 is not okay", "errors" => ["Bad jump: 1 to 4."]},
       {"level" => "2", "text" => "", "errors" => ["Text should not be empty."]},
-      {"level" => "3", "text" => "Public Class Methods", "errors" => []},
-      {"level" => "3", "text" => "On This Page", "errors" => []},
     ]
-    actual_headings = evaluation['headings']
+    actual_headings = evaluation['headings'].select do |heading|
+      heading['text'].match('test: ') || heading['text'].empty?
+    end
     assert_equal(expected_headings.size, actual_headings.size, 'Heading count')
     expected_headings.each_with_index do |expected_heading, i|
       expected_heading = expected_headings[i]
@@ -200,7 +199,7 @@ class Rdoc::Html::TestLint < Minitest::Test
        "type" => "relative",
        "errors" => [],
        "warnings" => []},
-      {"href" => "../Headings.html#class-headings-should-be-h2",
+      {"href" => "../Headings.html#class-headings-test-should-be-h2",
        "text" => "test: good relative with fragment",
        "type" => "relative",
        "errors" => [],

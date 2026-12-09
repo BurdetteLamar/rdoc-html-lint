@@ -17,7 +17,7 @@ class Links
   # ## References
   #
   # [good relative]:               ../Headings.html
-  # [good relative with fragment]: ../Headings.html#class-headings-should-be-h2
+  # [good relative with fragment]: ../Headings.html#class-headings-test-should-be-h2
   #
   # [bad relative]:                ../Nosuch.html
   # [relative with bad fragment]:  ../Headings.html#nosuch
