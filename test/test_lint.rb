@@ -153,8 +153,15 @@ class Rdoc::Html::TestLint < Minitest::Test
        "type" => "file",
        "errors" => ["Fragment not found for file link: test/ruby/file_md.html#nosuch"],
        "warnings" => []},
+      {"href" => "https://httpbin.org/status/403",
+       "text" => "test: restricted",
+       "type" => "offsite",
+       "errors" => [],
+       "warnings" => ["Page not found for offsite link: 'https://httpbin.org/status/403' (403)."]},
     ]
-    actual_links = evaluation['links'].select {|link| link['text'].match('test: ') }
+    actual_links = evaluation['links'].select do
+      |link| link['text'].match('test: ')
+    end
     assert_equal(expected_links.size, actual_links.size, 'Link count')
     expected_links.each_with_index do |expected_link, i|
       expected_link = expected_links[i]

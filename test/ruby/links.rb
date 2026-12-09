@@ -20,6 +20,10 @@
 # - [test: bad file][bad file]
 # - [test: file with bad fragment][file with bad fragment]
 #
+# ## Restricted Links
+#
+# - [test: restricted][restricted]
+#
 # ## References
 #
 # [good offsite]:               https://docs.ruby-lang.org/en/master/Array.html
@@ -35,6 +39,8 @@
 # [class with bad fragment]:    Headings.html#nosuch
 # [bad file]:                   test/ruby/nosuch_md.html
 # [file with bad fragment]:     test/ruby/file_md.html#nosuch
+#
+# [restricted]:                 https://httpbin.org/status/403
 
 class Links
 
