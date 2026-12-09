@@ -170,35 +170,8 @@ module Rdoc
             page = Page.new(hash)
             pages[path] = page
           end
-          html, head, body = Html.html
-          title = head.add_element('title')
-          title.text = 'RDoc HTML Lint Report'
-          style = head.add_element('style')
-          css = <<EOT
-                  *          { font-family: sans-serif }
-.data {
-    font-family: monospace;
-}
-
-.data::before {
-    content: "\0022";
-}
-
-.data::after {
-    content: "\0022";
-}
-.text      { text-align:  left }
-.number    { text-align:  right }
-.header    { text-align:  center }
-.string    { text-align:  left }
-.good      { color: rgb(  0,  97,   0); background-color: rgb(198, 239, 206) } /* Green */
-.iffy      { color: rgb(156, 101,   0); background-color: rgb(255, 235, 156) } /* Yellow */
-.bad       { color: rgb(156,   0,   6); background-color: rgb(255, 199, 206) } /* Red */
-.unchecked { color: rgb(  0,   0,  97); background-color: rgb(198, 206, 239) } /* Blue */
-.info      { color: rgb(  0,   0,   0); background-color: rgb(217, 217, 214) } /* Gray */
-.label     { color: rgb(255, 255, 255); background-color: rgb(  0,   0,   0) } /* White on black */
-EOT
-          style.text = css
+          html, body = Html.html('RDoc HTML Lint Report')
+          snapshot.copy_css
 
           summary_div = Html.element('div', {class: 'summary'})
           body.add_element(summary_div)
@@ -832,6 +805,17 @@ EOT
           File.write(filepath, css)
         end
 
+        # Copy the styles file.
+        def copy_css
+          puts Dir.pwd
+          src_filepath = File.join(%w[lib rdoc html lint styles.css])
+          dst_filepath = File.join(report_dirpath, 'styles.css')
+          puts src_filepath
+          puts dst_filepath
+          puts "Copying #{src_filepath} to #{dst_filepath}" unless options[:quiet]
+          FileUtils.cp(src_filepath, dst_filepath)
+        end
+
         # Return paths to HTML files.
         def html_paths
           Dir.glob('**/*.html', base: html_dirpath)
@@ -909,11 +893,16 @@ EOT
       # Module to create HTML elements.
       module Html
 
-        def self.html
+        def self.html(title_s)
           html = self.element('html')
           head = html.add_element('head')
+          style = head.add_element('link')
+          style.attributes['rel'] = 'stylesheet'
+          style.attributes['href'] = 'styles.css'
           body = html.add_element('body')
-          [html, head, body]
+          title = head.add_element('title')
+          title.text = title_s
+          [html, body]
         end
 
         def self.element(tag, attributes = {})
