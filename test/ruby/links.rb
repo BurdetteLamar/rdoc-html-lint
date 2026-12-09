@@ -33,8 +33,8 @@
 # [offsite with bad fragment]:  https://docs.ruby-lang.org/en/master/Array.html#method-c-nosuch
 # [bad class]:                  Nosuch.html
 # [class with bad fragment]:    Headings.html#nosuch
-# [bad file]:                  test/ruby/nosuch_md.html
-# [file with bad fragment]:    test/ruby/file_md.html#nosuch
+# [bad file]:                   test/ruby/nosuch_md.html
+# [file with bad fragment]:     test/ruby/file_md.html#nosuch
 
 class Links
 

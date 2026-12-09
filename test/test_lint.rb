@@ -184,6 +184,67 @@ class Rdoc::Html::TestLint < Minitest::Test
     end
   end
 
+  def test_relative_links_evaluation
+    # Get the evaluation as JSON.
+    evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
+    links_filepath = File.join(evaluation_dirpath, 'Links', 'RelativeLinks.json')
+    evaluation = JSON.parse(File.read(links_filepath))
+    # Check the main keys and path.
+    keys = %w[path links headings ids]
+    assert_equal(keys, evaluation.keys, 'Evaluation keys')
+    assert_equal('Links/RelativeLinks.html', evaluation['path'], 'Evaluation path')
+    # Check the links.
+    expected_links = [
+      {"href" => "../Headings.html",
+       "text" => "test: good relative",
+       "type" => "relative",
+       "errors" => [],
+       "warnings" => []},
+      {"href" => "../Headings.html#class-headings-should-be-h2",
+       "text" => "test: good relative with fragment",
+       "type" => "relative",
+       "errors" => [],
+       "warnings" => []},
+      {"href" => "../Nosuch.html",
+       "text" => "test: bad relative",
+       "type" => "relative",
+       "errors" => ["Page not found for relative link: '../Nosuch.html'."],
+       "warnings" => []},
+      {"href" => "../Headings.html#nosuch",
+       "text" => "test: relative with bad fragment",
+       "type" => "relative",
+       "errors" => ["Fragment not found for relative link: ../Headings.html#nosuch"],
+       "warnings" => []},
+    ]
+    actual_links = evaluation['links'].select {|link| link['text'].match('test: ') }
+    assert_equal(expected_links.size, actual_links.size, 'Link count')
+    expected_links.each_with_index do |expected_link, i|
+      expected_link = expected_links[i]
+      actual_link = actual_links[i]
+      if i == 0
+        assert_equal(%w[lineno href text type errors warnings], actual_link.keys)
+      end
+      # Check everything before asserting, building a nice message as we go.
+      all_correct = true
+      lines = ["Link #{i}:"]
+      # Lineno is sensitive to subtle changes in RDoc itself.
+      lineno = actual_link['lineno'].to_i
+      word = (lineno > 0) ? 'Good' : 'Bad'
+      lines << "#{word} lineno: expected positive integer; got #{lineno}."
+      # Check the others.
+      expected_link.each_pair do |key, expected_value|
+        actual_value = actual_link[key]
+        actual_value.strip! if actual_value.respond_to?(:strip!)
+        correct = (expected_value == actual_value)
+        all_correct &&= correct
+        word = correct ? 'Good' : 'Bad'
+        lines << "#{word} #{key}: expected #{expected_value.inspect}; got #{actual_value.inspect}."
+      end
+      message = lines.join("\n  ")
+      assert(all_correct, message)
+    end
+  end
+
   def test_ids_evaluation
     # Get the evaluation as JSON.
     evaluation_dirpath = File.join(@@snapshot_dirpath, 'evaluation')
@@ -289,7 +350,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     end
   end
 
-    # Test the main elements of the report.
+  # Test the main elements of the report.
   def zzz_test_report
     doc = report_doc
     assert_equal('html', doc.root.name, 'Root name')
@@ -326,7 +387,7 @@ class Rdoc::Html::TestLint < Minitest::Test
     body = REXML::XPath.first(doc, '/html/body')
     summary = body.elements.to_a[0]
     assert_element(summary, 'div',
-                 attributes: { 'class' => 'summary' })
+                   attributes: { 'class' => 'summary' })
   end
 
   # Test the main elements of the details.
