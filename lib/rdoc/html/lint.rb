@@ -180,12 +180,12 @@ module Rdoc
           pages.each_pair do |_, page|
             # Provisionally create page div; add below if needed.
             page_div = Html.element('div', {class: 'page', id: page.path})
-            heading = Html.element('h2')
-            link = heading.add_element('a', {
+            h2 = Html.element('h2')
+            link = h2.add_element('a', {
               'href' => "../html/#{page.path}"
             })
             link.text = page.path
-            page_div.add_element(heading)
+            page_div.add_element(h2)
 
             # Provisionally create links div; add below if needed.
             links_div = Html.element('div', {class: 'links'})
@@ -208,7 +208,6 @@ module Rdoc
               next if id.errors.empty?
               id_div = Html.element('div', {class: 'id'})
               ids_div.add_element(id_div)
-              ids_div.add_element('br')
               id_div.add_element(id.to_table)
             end
             # Add ids div if needed.
@@ -219,10 +218,20 @@ module Rdoc
             headings_heading = Html.heading(3, 'Headings')
             headings_div.add_element(headings_heading)
             page.headings.each_with_index do |heading, i|
+              # Bug in RDoc causes this (on every page).
               if i == 0
-                # Bug in RDoc itself causes this (on every page).
                 heading.errors.shift if heading.errors.first == "Bad jump: 1 to 3."
               end
+              # Bugs in RDoc cause these (on many pages).
+              bug_texts = [
+                'On This Page',
+                'Attributes',
+                'Constants',
+                'Public Class Methods',
+                'Public Instance Methods'
+              ]
+              next if bug_texts.include?(heading.text)
+              next if heading.text == 'On This Page'
               next if heading.errors.empty?
               heading_div = Html.element('div', {class: 'heading'})
               headings_div.add_element(heading_div)
@@ -807,11 +816,8 @@ module Rdoc
 
         # Copy the styles file.
         def copy_css
-          puts Dir.pwd
           src_filepath = File.join(%w[lib rdoc html lint styles.css])
           dst_filepath = File.join(report_dirpath, 'styles.css')
-          puts src_filepath
-          puts dst_filepath
           puts "Copying #{src_filepath} to #{dst_filepath}" unless options[:quiet]
           FileUtils.cp(src_filepath, dst_filepath)
         end
