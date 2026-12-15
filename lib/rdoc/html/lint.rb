@@ -251,32 +251,30 @@ module Rdoc
         def self.get(url, redirect_limit = 10)
           raise 'too many redirects' if redirect_limit.zero?
 
-          # Make a URI and Net::HTTP.
           uri = URI(url)
           http = Net::HTTP.new(uri.host, uri.port)
           http.use_ssl = (uri.scheme == 'https')
           http.open_timeout = 30
           http.read_timeout = 60
-          # Get the page.
-          begin
-            request = Net::HTTP::Get.new(uri.request_uri)
-            request['User-Agent'] = 'Ruby documentation crawler'
-            response = http.request(request)
-            # Check for redirection.
-            if REDIRECT_CODES.include?(response.code)
-              location = response['location']
-              raise "redirect without Location header" unless location
 
-              target = URI.join(url, location).to_s
-              # Get using the redirection.
-              return [response, target, self.get(target, redirect_limit - 1)[2]]
-            end
-          rescue
-            return [nil, nil, nil]
+          request = Net::HTTP::Get.new(uri.request_uri)
+          request['User-Agent'] = 'Ruby documentation crawler'
+
+          response = http.request(request)
+
+          if REDIRECT_CODES.include?(response.code)
+            location = response['location']
+            raise 'redirect without Location header' unless location
+
+            target = URI.join(url, location).to_s
+            return get(target, redirect_limit - 1)
           end
-          [response, url, nil]
-        end
 
+          [response, url, nil]
+
+        rescue StandardError
+          [nil, nil, nil]
+        end
       end
 
       class Page
@@ -565,11 +563,15 @@ module Rdoc
               end
               offsite_page = offsite_pages[url]
               if offsite_page
-                unless fragment.nil? || fragment.empty?
-                  offsite_page_link_targets = offsite_page.ids.map {|id| id.value}
-                  unless offsite_page_link_targets.include?(fragment)
-                    link.errors << "Fragment not found for #{link.type} link: #{link.href}"
-                  end
+                next if fragment.nil? || fragment.empty?
+                # Not a real fragment, but actual functions as part of the URL.
+                next if link.href.start_with?('https://ruby.github.io/prism/playground.html')
+                # Not a real fragment, but a GitHub lines specifier.
+                next if link.href.start_with?('https://github.com') &&
+                        fragment.start_with?(/L\d*/)
+                offsite_page_link_targets = offsite_page.ids.map {|id| id.value}
+                unless offsite_page_link_targets.include?(fragment)
+                  link.errors << "Fragment not found for #{link.type} link: #{link.href}"
                 end
               else
                 if %w[403].include?(code)
