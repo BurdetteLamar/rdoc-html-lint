@@ -952,7 +952,7 @@ module Rdoc
               td.add_element(self.ul(name, classes))
             else
               if classes.include?('data')
-                td.text = "'#{name}'"
+                td.text = "#{name}"
               else
                 td.text = name
               end
