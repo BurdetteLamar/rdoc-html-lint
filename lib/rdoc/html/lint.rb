@@ -278,20 +278,29 @@ module Rdoc
       end
 
       class Page
-        attr_accessor :html, :path, :links, :headings, :ids
+
+        attr_accessor \
+          :html,      # HTML string for the page.
+          :path,      # Relative path to the page.
+          :links,     # Array of Link objects.
+          :headings,  # Array of Heading objects.
+          :ids        # Array of Id objects.
 
         def initialize(object, path = nil)
           case object
           when String
+            # Initialize from HTML string.
             html = object
             self.html = html
             self.path = path
             self.ids = Id.ids(html)
             unless path.start_with?('http')
+              # Don't gather links and headings from web page..
               self.links = Link.links(html)
               self.headings = Heading.headings(html)
             end
           when Hash
+            # Initialize from JSON-derived hash.
             self.path = object['path']
             self.headings = []
             object['headings'].each do |heading|
@@ -310,6 +319,7 @@ module Rdoc
           end
         end
 
+        # Return relative paths to .js files.
         def js_paths
           lines = html.lines.select do |line|
             line.match(%r[/js/])
@@ -326,6 +336,7 @@ module Rdoc
           paths
         end
 
+        # Return paths to .css files.
         def css_paths
           lines = html.lines.select do |line|
             line.match(%r[/css/])
