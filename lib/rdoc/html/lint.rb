@@ -162,6 +162,7 @@ module Rdoc
         def report
           snapshot_dirpath = options[:snapshot_dirpath] || :latest
           snapshot = Snapshot.new(snapshot_dirpath, options)
+          snapshot.copy_css
           pages = {}
           paths = snapshot.evaluation_paths
           paths.each do |path|
@@ -170,9 +171,8 @@ module Rdoc
             page = Page.new(hash)
             pages[path] = page
           end
-          html, body = Html.html('RDoc HTML Lint Report')
-          snapshot.copy_css
 
+          html, body = Html.html('Link Report')
           summary_div = Html.element('div', {class: 'summary'})
           body.add_element(summary_div)
           details_div = Html.element('div', {class: 'details'})
@@ -199,7 +199,23 @@ module Rdoc
             end
             # Add links div if needed.
             page_div.add_element(links_div) if links_div.elements.size > 1
+            details_div.add_element(page_div) if page_div.elements.size > 1
+          end
+          snapshot.write_report('Links', html)
 
+          html, body = Html.html('Link Report')
+          summary_div = Html.element('div', {class: 'summary'})
+          body.add_element(summary_div)
+          details_div = Html.element('div', {class: 'details'})
+          body.add_element(details_div)
+          pages.each_pair do |_, page|
+            page_div = Html.element('div', {class: 'page', id: page.path})
+            h2 = Html.element('h2')
+            link = h2.add_element('a', {
+              'href' => "../html/#{page.path}"
+            })
+            link.text = page.path
+            page_div.add_element(h2)
             # Provisionally create ids div; add below if needed.
             ids_div = Html.element('div', {class: 'ids'})
             ids_heading = Html.heading(3, 'Ids')
@@ -212,7 +228,23 @@ module Rdoc
             end
             # Add ids div if needed.
             page_div.add_element(ids_div) if ids_div.elements.size > 1
+            details_div.add_element(page_div) if page_div.elements.size > 1
+          end
+          snapshot.write_report('Ids', html)
 
+          html, body = Html.html('Heading Report')
+          summary_div = Html.element('div', {class: 'summary'})
+          body.add_element(summary_div)
+          details_div = Html.element('div', {class: 'details'})
+          body.add_element(details_div)
+          pages.each_pair do |_, page|
+            page_div = Html.element('div', {class: 'page', id: page.path})
+            h2 = Html.element('h2')
+            link = h2.add_element('a', {
+              'href' => "../html/#{page.path}"
+            })
+            link.text = page.path
+            page_div.add_element(h2)
             # Provisionally create headings div; add below if needed.
             headings_div = Html.element('div', {class: 'headings'})
             headings_heading = Html.heading(3, 'Headings')
@@ -243,7 +275,7 @@ module Rdoc
             # Add page div if needed.
             details_div.add_element(page_div) if page_div.elements.size > 1
           end
-          snapshot.write_report(html)
+          snapshot.write_report('Headings', html)
         end
 
         # Get a page from the web; up to 10 redirects.
@@ -897,10 +929,11 @@ module Rdoc
         end
 
         # Write HTML report file.
-        def write_report(html)
+        def write_report(title, html)
           formatter = REXML::Formatters::Pretty.new(2)
           formatter.compact = true
-          filepath = File.join(report_dirpath, 'Report.html')
+          filepath = File.join(report_dirpath, "#{title}.html")
+          filepath = File.join(report_dirpath, "#{title}.html")
           puts "Writing #{filepath}" unless options[:quiet]
           File.open(filepath, 'w') do |file|
             formatter.write(html, file)
