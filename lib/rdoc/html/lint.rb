@@ -724,7 +724,24 @@ module Rdoc
           headings
         end
 
+        def self.get_bad_linenos(html)
+          # Get the line number of the section containing constants and methods'
+          pattern = '<section class="documentation-section anchor-link">'
+          matches = []
+          html.to_enum(:scan, pattern).each { matches << Regexp.last_match }
+          return nil if matches.empty?
+          begin_bad_lineno = matches.first.pre_match.count("\n") + 1
+          # Get the line number of the section beginning the footer.
+          pattern = '<div class="footer-content">'
+          matches = []
+          html.to_enum(:scan, pattern).each { matches << Regexp.last_match }
+          end_bad_lineno = matches.first.pre_match.count("\n") + 1
+          # No heading should be in this range.
+          begin_bad_lineno..end_bad_lineno
+        end
+
         def self.check_page(page)
+          bad_linenos = self.get_bad_linenos(page.html)
           prev_level = 0
           page.headings.each_with_index do |heading, i|
             text = heading.text
@@ -740,6 +757,21 @@ module Rdoc
               heading.errors << "Bad jump: #{prev_level} to #{level}."
             end
             prev_level = level
+            next if bad_linenos.nil?
+            if bad_linenos.include?(heading.lineno)
+              allowed_headings = [
+                'Constants',
+                'Public Class Methods',
+                'Public Instance Methods',
+                'Private Class Methods',
+                'Private Instance Methods',
+                'Protected Class Methods',
+                'Protected Instance Methods',
+              ]
+              unless allowed_headings.include?(text)
+                heading.errors << "Misplaced heading in constant or method doc (#{bad_linenos})."
+              end
+            end
           end
         end
 
