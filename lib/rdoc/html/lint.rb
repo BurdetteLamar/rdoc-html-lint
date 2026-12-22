@@ -809,11 +809,11 @@ module Rdoc
 
         # Write colophon as JSON.
         def write_json_colophon(dirpath, hash, options)
-          colophon = {
+          colophon = hash.merge({
             Program: "#{File.basename($0)}",
             Version: "#{Rdoc::Html::Lint::VERSION}",
             Options: options,
-          }.merge(hash)
+          })
           json = JSON.pretty_generate(colophon.to_h)
           filepath = File.join(dirpath, 'Colophon.json')
           puts "Writing #{filepath}" unless options[:quiet]
@@ -839,7 +839,7 @@ module Rdoc
           }
           write_json_colophon(evaluation_dirpath, hash, options)
         end
-        
+
         def write_report_colophon(options)
           timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
           html, body = Html.html('Colophon')
@@ -868,11 +868,11 @@ EOT
           h2 = body.add_element('h2')
           h2.text = 'HTML Reports'
           report_colophon = {
+            Created: timestamp,
+            Source: evaluation_dirpath,
             Program: "#{File.basename($0)}",
             Version: "#{Rdoc::Html::Lint::VERSION}",
             Options: options,
-            Created: timestamp,
-            Source: evaluation_dirpath,
           }
           body.add_element(Html.table2('Report', report_colophon))
           filepath = File.join(report_dirpath, 'Colophon.html')
