@@ -162,6 +162,7 @@ module Rdoc
         def report
           snapshot_dirpath = options[:snapshot_dirpath] || :latest
           snapshot = Snapshot.new(snapshot_dirpath, options)
+          snapshot.write_report_colophon(options)
           snapshot.copy_css
           pages = {}
           paths = snapshot.evaluation_paths
@@ -806,8 +807,8 @@ module Rdoc
           FileUtils.mkdir_p(self.report_dirpath)
         end
 
-        # Write colophon.
-        def write_colophon(dirpath, hash, options)
+        # Write colophon as JSON.
+        def write_json_colophon(dirpath, hash, options)
           colophon = {
             Program: "#{File.basename($0)}",
             Version: "#{Rdoc::Html::Lint::VERSION}",
@@ -826,7 +827,7 @@ module Rdoc
             Created: timestamp,
             Source: source,
           }
-          write_colophon(html_dirpath, hash, options)
+          write_json_colophon(html_dirpath, hash, options)
         end
 
         def write_evaluation_colophon(options)
@@ -836,9 +837,48 @@ module Rdoc
             Created: timestamp,
             Source: source,
           }
-          write_colophon(evaluation_dirpath, hash, options)
+          write_json_colophon(evaluation_dirpath, hash, options)
         end
-
+        
+        def write_report_colophon(options)
+          timestamp = Time.now.strftime('%Y-%m-%d-%a-%H.%M.%S')
+          html, body = Html.html('Colophon')
+          h1 = body.add_element('h1')
+          h1.text = 'Colophon'
+          p = body.add_element('p')
+          p.text = "The linting proceeds in three phases:"
+          ul = body.add_element('ul')
+          li = ul.add_element('li')
+          li.text = <<EOT
+            HTML source files are created either by copying local RDoc-generated files
+            or by downloading pages from the online Ruby documentation.
+EOT
+          li = ul.add_element('li')
+          li.text = "JSON evaluation files are created from the HTML files."
+          li = ul.add_element('li')
+          li.text = "HTML report files are created from the evaluation files."
+          h2 = body.add_element('h2')
+          h2.text = 'HTML Sources'
+          html_colophon = JSON.parse(File.read(File.join(html_dirpath, 'Colophon.json')))
+          body.add_element(Html.table2('HTML', html_colophon))
+          h2 = body.add_element('h2')
+          h2.text = 'JSON Evaluations'
+          evaluation_colophon = JSON.parse(File.read(File.join(evaluation_dirpath, 'Colophon.json')))
+          body.add_element(Html.table2('Evaluation', evaluation_colophon))
+          h2 = body.add_element('h2')
+          h2.text = 'HTML Reports'
+          report_colophon = {
+            Program: "#{File.basename($0)}",
+            Version: "#{Rdoc::Html::Lint::VERSION}",
+            Options: options,
+            Created: timestamp,
+            Source: evaluation_dirpath,
+          }
+          body.add_element(Html.table2('Report', report_colophon))
+          filepath = File.join(report_dirpath, 'Colophon.html')
+          File.write(filepath, html)
+        end
+        
         # Write a Javascript file.
         def write_js(path, js)
           js_path = path.sub(Checker::BASE_URL, '').sub('js/', '')
@@ -980,7 +1020,7 @@ module Rdoc
         end
 
         def self.table2(title, data)
-          table = self.element('table')
+          table = self.element('table', {width: '100%'})
           tr = table.add_element('tr')
           th = tr.add_element('th', {'colspan' => 2})
           th.text = title
@@ -994,7 +1034,10 @@ module Rdoc
             name, classes = classes_for_value
             if name.is_a?(Array)
               td.add_element(self.ul(name, classes))
+            elsif name.is_a?(Hash)
+              td.add_element(self.table2('', name))
             else
+              classes ||= ['info']
               if classes.include?('data')
                 td.text = "#{name}"
               else
