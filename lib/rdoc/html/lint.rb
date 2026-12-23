@@ -732,7 +732,7 @@ module Rdoc
           return nil if matches.empty?
           begin_bad_lineno = matches.first.pre_match.count("\n") + 1
           # Get the line number of the section beginning the footer.
-          pattern = '<div class="footer-content">'
+          pattern = /class="table-of-contents"/
           matches = []
           html.to_enum(:scan, pattern).each { matches << Regexp.last_match }
           end_bad_lineno = matches.first.pre_match.count("\n") + 1
