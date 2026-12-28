@@ -719,6 +719,12 @@ module Rdoc
           matches = html.to_enum(:scan, PATTERN).map { Regexp.last_match }
           headings = []
           matches.each do |match|
+            pre_lines = match.pre_match.split("\n")
+            pre_lines.pop
+            line = pre_lines.pop
+            if line.match('<header class="documentation-section-title">')
+              next
+            end
             headings << Heading.new(match)
           end
           headings
