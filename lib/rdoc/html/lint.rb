@@ -666,13 +666,19 @@ module Rdoc
           errors: %w[string bad],
         }
 
-        attr_accessor :lineno, :level, :text, :errors
+        attr_accessor :lineno, :level, :id, :text, :errors
 
         def initialize(object)
           case object
           when MatchData
+            # Get the id.
+            xml = "<root>#{object.to_s}</root>"
+            doc = REXML::Document.new(xml)
+            ele = doc.root.children.first
+            self.id = ele.attributes['id']
             self.lineno = object.pre_match.count("\n") + 1
             self.level = object['level']
+            # Get the text.
             text_ = object['text']
             xml = "<root>#{text_}</root>"
             doc = REXML::Document.new(xml)
@@ -695,6 +701,7 @@ module Rdoc
           when Hash
             self.lineno = object['lineno']
             self.level = object['level']
+            self.id = object['id']
             self.text = object['text']
             self.errors = object['errors']
           else
@@ -730,19 +737,23 @@ module Rdoc
           headings
         end
 
+        # Return a range of line numbers
+        # wherein there should be no user-generated headings.
         def self.get_bad_linenos(html)
-          # Get the line number of the section containing constants and methods'
+          # Get the line number of the section containing constants and methods.
+          # This is the start of the forbidden zone.
           pattern = '<section class="documentation-section anchor-link">'
           matches = []
           html.to_enum(:scan, pattern).each { matches << Regexp.last_match }
           return nil if matches.empty?
           begin_bad_lineno = matches.first.pre_match.count("\n") + 1
           # Get the line number of the section beginning the footer.
+          # This is the end of the forbidden zone.
           pattern = /class="table-of-contents"/
           matches = []
           html.to_enum(:scan, pattern).each { matches << Regexp.last_match }
           end_bad_lineno = matches.first.pre_match.count("\n") + 1
-          # No heading should be in this range.
+          # No user-generated heading should be in this range.
           begin_bad_lineno..end_bad_lineno
         end
 
@@ -765,20 +776,15 @@ module Rdoc
             prev_level = level
             next if bad_linenos.nil?
             if bad_linenos.include?(heading.lineno)
-              allowed_headings = [
-                'Constants',
-                'Public Class Methods',
-                'Public Instance Methods',
-                'Private Class Methods',
-                'Private Instance Methods',
-                'Protected Class Methods',
-                'Protected Instance Methods',
-              ]
-              unless allowed_headings.include?(text)
+              unless heading.standard_section_heading?
                 heading.errors << "Misplaced heading in constant or method doc (#{bad_linenos})."
               end
             end
           end
+        end
+
+        def standard_section_heading?
+          id.match('-untitled-')
         end
 
         def to_table
@@ -790,7 +796,7 @@ module Rdoc
         end
 
         def to_h
-          {lineno: lineno, level: level, text: text, errors: errors}
+          {lineno: lineno, level: level, id: id, text: text, errors: errors}
         end
 
       end
